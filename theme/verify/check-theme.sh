@@ -401,13 +401,13 @@ if [ "$DO_COMPONENTS" -eq 1 ]; then
     bad "以下类名只出现在 JS 里（样式或标记里不存在）:$orphan_classes"
   fi
 
-  # 6) 五项设置项与合法默认值
+  # 交互设置与合法默认值
   missing_setting=""
-  for key in worldline_default plain_mode_default divergence_source effects_particles effects_pointer_glow; do
+  for key in worldline_default plain_mode_default effects_particles effects_pointer_glow; do
     grep -q "name: $key" "$SETTINGS" 2>/dev/null || missing_setting="$missing_setting $key"
   done
   if [ -z "$missing_setting" ]; then
-    ok "设置项齐备（世界线/简洁模式/数据源/粒子/鼠标辉光）"
+    ok "设置项齐备（世界线/简洁模式/粒子/鼠标辉光）"
   else
     bad "缺少设置项:$missing_setting"
   fi
@@ -415,13 +415,12 @@ if [ "$DO_COMPONENTS" -eq 1 ]; then
   defaults_ok=1
   grep -A6 'name: worldline_default' "$SETTINGS" 2>/dev/null | grep -q 'value: beta' || defaults_ok=0
   grep -A6 'name: plain_mode_default' "$SETTINGS" 2>/dev/null | grep -q 'value: false' || defaults_ok=0
-  grep -A6 'name: divergence_source' "$SETTINGS" 2>/dev/null | grep -q 'value: attractor' || defaults_ok=0
   grep -A6 'name: effects_particles' "$SETTINGS" 2>/dev/null | grep -q 'value: true' || defaults_ok=0
   grep -A6 'name: effects_pointer_glow' "$SETTINGS" 2>/dev/null | grep -q 'value: true' || defaults_ok=0
   if [ "$defaults_ok" -eq 1 ]; then
-    ok "设置项默认值合法（β / 动效开 / attractor / 粒子开 / 辉光开）"
+    ok "设置项默认值合法（β / 动效开 / 粒子开 / 辉光开）"
   else
-    bad "设置项默认值不符合预期（期望 beta / false / attractor / true / true）"
+    bad "设置项默认值不符合预期（期望 beta / false / true / true）"
   fi
 fi
 
@@ -435,6 +434,22 @@ if [ "$DO_PAGES" -eq 1 ]; then
   else
     bad "首页缺少世界线横幅（.sg-worldline / .sg-worldline__node）"
   fi
+
+  if grep -q 'data-filter-all' "$TPL/index.html" \
+    && grep -q 'data-post-results' "$TPL/index.html" \
+    && grep -q 'data-post-results' "$TPL/category.html"; then
+    ok "首页可重置筛选，首页与分类页共用文章列表"
+  else
+    bad "缺少首页筛选控件或分类结果容器"
+  fi
+
+  for portrait in kurisu mayuri; do
+    if grep -q "$portrait-" "$CSS_FILE" && compgen -G "$ASSETS/$portrait-*.webp" >/dev/null; then
+      ok "首页人物插画已打包并引用：$portrait"
+    else
+      bad "缺少人物插画或 CSS 引用：$portrait"
+    fi
+  done
 
   # 2) 文章详情：CRT 终端容器 + D-Mail 发送记录
   if grep -q 'sg-terminal' "$TPL/post.html" && grep -q 'sg-terminal__bar' "$TPL/post.html" \
@@ -550,13 +565,14 @@ if [ "$DO_PAGES" -eq 1 ]; then
     bad "theme.yaml 的 version 仍是 1.0.x / 1.1.x，需要升到 1.2.0"
   fi
 
-  # 12) 设置项必须从正确的分组读取：Halo 的 theme.config 按 group 嵌套，
-  #     写成 theme.config.basic.* 会让设置页上的改动静默失效（M2 遗留缺陷）。
-  if grep -q 'theme.config.interaction.divergence_source' "$TPL/index.html" \
-    && ! grep -q 'theme.config.basic.divergence_source' "$TPL/index.html"; then
-    ok "Divergence 数据源从 interaction 分组读取（不是 basic）"
+  # 12) 随机变动率保留初值，不再从文章总数读取。
+  if grep -q '随机变动率' "$TPL/index.html" \
+    && grep -q '0\.571024' "$TPL/index.html" \
+    && grep -q '1\.048596' "$TPL/index.html" \
+    && ! grep -Eq 'divergence_source|data-live=' "$TPL/index.html" "$SETTINGS"; then
+    ok "首页含随机变动率控件与初值，已移除文章数切换"
   else
-    bad "模板从错误的分组读取设置项（interaction vs basic）"
+    bad "随机变动率控件、初值或设置项不符合预期"
   fi
 
   if grep -q 'theme.config.interaction.worldline_default' "$TPL/index.html" \

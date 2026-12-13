@@ -45,8 +45,7 @@ export function resolveMotion(stored, prefersReduced, serverDefault = "on") {
 }
 
 /**
- * 把数值格式化成六位小数（不含 %）。负数与非法值按 0 处理，
- * 因为站点文章数不可能是负数。
+ * 把数值格式化成六位小数（不含 %）。负数与非法值按 0 处理。
  *
  * @param {unknown} value
  * @returns {string}
@@ -55,6 +54,22 @@ export function formatDivergence(value) {
   const n = Number(value);
   if (!Number.isFinite(n) || n < 0) return "0.000000";
   return n.toFixed(6);
+}
+
+/**
+ * 在当前世界线的闭区间内按百万分之一等概率选取，跳过上一次的值。
+ * @param {"alpha" | "beta"} worldline α 为 0%–1%，β 为 1%–2%
+ * @param {number} previous 上一次的目标百分数
+ * @param {number} sample 一次 Math.random() 的结果，范围 [0, 1)
+ */
+export function nextDivergence(worldline, previous, sample) {
+  const scale = 1_000_000;
+  const start = worldline === "alpha" ? 0 : scale;
+  const skip = Math.round(previous * scale) - start;
+  // 刚切线时旧值通常在新区间以外，此时所有 1,000,001 个值都可选。
+  const exclude = skip >= 0 && skip <= scale;
+  const index = Math.floor(sample * (exclude ? scale : scale + 1));
+  return (start + index + (exclude && index >= skip ? 1 : 0)) / scale;
 }
 
 /**

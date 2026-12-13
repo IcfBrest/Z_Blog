@@ -10,6 +10,7 @@ import {
   resolveWorldline,
   resolveMotion,
   formatDivergence,
+  nextDivergence,
   padDigits,
   easeOutValue,
 } from "../src/js/logic.mjs";
@@ -74,12 +75,41 @@ check("存储脏值不被采信", () =>
 console.log("\n▸ 数值格式化");
 
 check("世界线变动率原样保留六位", () => eq(formatDivergence(1.048596), "1.048596"));
-check("空站点显示 0.000000", () => eq(formatDivergence(0), "0.000000"));
+check("零值显示 0.000000", () => eq(formatDivergence(0), "0.000000"));
 check("整数补足六位小数", () => eq(formatDivergence("12"), "12.000000"));
 check("负数按 0 处理", () => eq(formatDivergence(-3), "0.000000"));
 check("非数字按 0 处理", () => eq(formatDivergence("abc"), "0.000000"));
 check("Infinity 按 0 处理", () => eq(formatDivergence(Infinity), "0.000000"));
 check("缺失值按 0 处理", () => eq(formatDivergence(undefined), "0.000000"));
+
+console.log("\n▸ 随机变动率");
+
+for (const [line, min] of [["alpha", 0], ["beta", 1]]) {
+  const max = min + 1;
+  const lastSample = 1 - Number.EPSILON;
+  check(line + " 包含区间两端，切线后也包含两端", () => {
+    for (const previous of [min + 0.5, line === "alpha" ? 1.8 : 0.2]) {
+      eq(nextDivergence(line, previous, 0), min);
+      eq(nextDivergence(line, previous, lastSample), max);
+    }
+  });
+  check(line + " 跳过上个显示值，包括端点和公共边界 1%", () => {
+    eq(formatDivergence(nextDivergence(line, min, 0)), `${min}.000001`);
+    eq(formatDivergence(nextDivergence(line, min + 0.5, 0.5)), `${min}.500001`);
+    eq(formatDivergence(nextDivergence(line, max, lastSample)), `${min}.999999`);
+  });
+  check(line + " 连续抽取范围正确、保留六位小数且相邻不同", () => {
+    let previous = min + 0.5;
+    for (let i = 0; i < 1000; i++) {
+      const next = nextDivergence(line, previous, i / 1000);
+      const text = formatDivergence(next);
+      eq(next >= min && next <= max, true);
+      eq(/^\d\.\d{6}$/.test(text), true);
+      eq(text === formatDivergence(previous), false);
+      previous = next;
+    }
+  });
+}
 
 console.log("\n▸ 辉光管按位拆分");
 

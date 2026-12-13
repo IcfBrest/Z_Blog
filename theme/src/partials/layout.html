@@ -73,9 +73,44 @@
     <header class="sg-header">
       <div class="sg-container sg-header__inner">
         <a class="sg-brand" th:href="@{/}">
-          <span class="sg-brand__mark">El Psy Kongroo</span>
+          <svg class="sg-brand__mark" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="22" cy="22" r="15" stroke-dasharray="62 5 22 5" transform="rotate(-18 22 22)" />
+            <ellipse cx="22" cy="22" rx="22" ry="7" transform="rotate(-36 22 22)" />
+            <circle cx="22" cy="22" r="4" fill="currentColor" stroke="none" />
+            <circle cx="32" cy="10.8" r="3.2" fill="currentColor" stroke="none" />
+          </svg>
           <span class="sg-brand__title" th:text="${site.title}">世界线观测站</span>
         </a>
+
+        <input
+          class="nav-toggle"
+          type="checkbox"
+          id="sg-nav-toggle"
+          aria-label="展开或收起导航"
+        />
+        <label class="nav-toggle-label" for="sg-nav-toggle" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 5h18M3 12h18M3 19h18" />
+          </svg>
+        </label>
+
+        <nav class="sg-nav" aria-label="主导航" th:with="menu = ${menuFinder.getPrimary()}">
+          <ul class="sg-nav__list">
+            <li><a th:href="@{/}" href="/">首页</a></li>
+            <li><a th:href="@{/archives}" href="/archives">归档</a></li>
+            <li><a th:href="@{/categories}" href="/categories">分类</a></li>
+            <li><a th:href="@{/tags}" href="/tags">标签</a></li>
+            <th:block th:if="${menu != null}">
+              <li th:each="item : ${menu.menuItems}">
+                <a
+                  th:href="@{${item.status.href}}"
+                  th:text="${item.status.displayName}"
+                  th:target="${item.spec.target?.value}"
+                ></a>
+              </li>
+            </th:block>
+          </ul>
+        </nav>
 
         <div class="sg-controls">
           <!--
@@ -90,6 +125,9 @@
             title="搜索站内文章（按 / 唤起）"
             aria-label="搜索站内文章"
           >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+            </svg>
             <span class="sg-control__label">搜索</span>
             <span class="sg-control__value" aria-hidden="true">/</span>
           </button>
@@ -113,32 +151,6 @@
             <span class="sg-control__value" data-motion-label th:text="${motion} == 'off' ? '开' : '关'">关</span>
           </button>
         </div>
-
-        <input
-          class="nav-toggle"
-          type="checkbox"
-          id="sg-nav-toggle"
-          aria-label="展开或收起导航"
-        />
-        <label class="nav-toggle-label" for="sg-nav-toggle" aria-hidden="true">≡</label>
-
-        <nav class="sg-nav" th:with="menu = ${menuFinder.getPrimary()}">
-          <ul class="sg-nav__list">
-            <li><a th:href="@{/}" href="/">首页</a></li>
-            <li><a th:href="@{/archives}" href="/archives">归档</a></li>
-            <li><a th:href="@{/categories}" href="/categories">分类</a></li>
-            <li><a th:href="@{/tags}" href="/tags">标签</a></li>
-            <th:block th:if="${menu != null}">
-              <li th:each="item : ${menu.menuItems}">
-                <a
-                  th:href="@{${item.status.href}}"
-                  th:text="${item.status.displayName}"
-                  th:target="${item.spec.target?.value}"
-                ></a>
-              </li>
-            </th:block>
-          </ul>
-        </nav>
       </div>
     </header>
 

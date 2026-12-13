@@ -2,33 +2,31 @@
  * 配色 token —— DR-1 规定的唯一颜色来源。
  *
  * 任何组件样式都不得写死色值，只能引用本文件里的变量：
- * 上半部分是原始 token（DR-1 直接规定），下半部分是语义层（组件只认这一层）。
+ * 上半部分是原始 token（沿用 DR-1 的命名），下半部分是语义层（组件只认这一层）。
  * 世界线切换只在语义层重新映射，不改动任何组件。
  */
 
 :root {
-  /* ── 原始 token（DR-1）──────────────────────────────── */
-  --sg-bg: #0a0a0f;
-  --sg-bg-deep: #050508;
-  --sg-green: #00ff41;
-  --sg-green-dim: #0f9d3a;
-  --sg-nixie: #ff9500;
-  --sg-nixie-deep: #ff6a00;
-  --sg-alpha: #4fc3f7;
-  --sg-beta: #ff6d5a;
-  --sg-text: #e6e6ea;
-  --sg-panel: rgba(16, 16, 24, 0.85);
-
-  /* 原始 token 的派生值（仍属于 token 层，供语义层使用） */
-  --sg-text-dim: #9aa4b2;
-  --sg-border: rgba(0, 255, 65, 0.16);
-  --sg-nixie-glow: rgba(255, 149, 0, 0.35);
-  --sg-alpha-dim: #2f7d9e;
-  --sg-beta-dim: #b8483a;
-  --sg-alpha-border: rgba(79, 195, 247, 0.18);
-  --sg-beta-border: rgba(255, 109, 90, 0.18);
-  --sg-scanline: rgba(0, 255, 65, 0.055);
-  --sg-glow: rgba(255, 149, 0, 0.1);
+  /* 夜蓝底色分为背景、面板和凹陷区，正文保持冷白。 */
+  --sg-bg: #101827;
+  --sg-bg-deep: #0a111e;
+  --sg-green: #78f0cd;
+  --sg-green-dim: #409f88;
+  --sg-nixie: #ffbf6a;
+  --sg-nixie-deep: #ff9555;
+  --sg-alpha: #75dbff;
+  --sg-beta: #ff996c;
+  --sg-text: #f4f7ff;
+  --sg-panel: #192437;
+  --sg-text-dim: #bdcde2;
+  --sg-border: #415268;
+  --sg-nixie-glow: rgba(255, 126, 31, 0.42);
+  --sg-alpha-dim: #55a7cf;
+  --sg-beta-dim: #ec8057;
+  --sg-alpha-border: #405b73;
+  --sg-beta-border: #45536b;
+  --sg-scanline: rgba(138, 194, 255, 0.045);
+  --sg-glow: rgba(255, 173, 100, 0.065);
   /* 辉光管「灯窗」：数字单元的底色、边缘与内辉光 */
   --sg-nixie-well: rgba(255, 149, 0, 0.07);
   --sg-nixie-well-deep: rgba(120, 50, 0, 0.35);
@@ -55,6 +53,9 @@
   --link: var(--sg-green);
   --focus: var(--sg-nixie);
   --overlay: var(--sg-void);
+  --heading: #fff;
+  --accent-wash: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  --bar: rgba(14, 22, 37, 0.96);
 
   /* 终端绿：不随世界线变化，用于品牌标记与辉光等身份特征 */
   --term: var(--sg-green);
@@ -67,8 +68,16 @@
   /* ── 排版与节奏（非颜色）────────────────────────────── */
   --font-display: "Orbitron", "Noto Sans SC", sans-serif;
   --font-body: "JetBrains Mono", "Noto Sans SC", monospace;
-  --container: 46rem;
-  --radius: 2px;
+  --container: 68rem;
+  --reading-width: 54rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --size-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --size-copy: clamp(1.0625rem, 1rem + 0.18vw, 1.125rem);
+  --size-meta: 0.9375rem;
+  --size-label: 0.875rem;
+  --size-title: clamp(1.75rem, 1.3rem + 1.65vw, 2.5rem);
+  --radius: 10px;
+  --radius-sm: 6px;
   --gap: 1.5rem;
 
   /* ── 动效时长：所有过渡与动画只能引用这几个变量 ──────────── */
@@ -96,6 +105,7 @@
   --accent-dim: var(--sg-alpha-dim);
   --link: var(--sg-alpha);
   --border: var(--sg-alpha-border);
+  --glow: rgba(117, 219, 255, 0.075);
 }
 
 /*

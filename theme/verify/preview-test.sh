@@ -479,7 +479,7 @@ has() {
 }
 
 # 默认值来自 settings.yaml：worldline_default=beta、plain_mode_default 未开、
-# divergence_source=attractor（初值 1.048596%）。
+# 辉光管初值 1.048596%。
 has 'data-worldline="beta"' "世界线默认 beta（服务端直出）"
 has 'data-motion="on"' "简洁模式默认关闭（动效默认开）"
 has 'sg-scanline' "CRT 扫描线层"
@@ -488,12 +488,17 @@ has 'sg-glow' "鼠标辉光层"
 has 'id="sg-worldline-toggle"' "世界线切换控件"
 has 'id="sg-motion-toggle"' "简洁模式控件"
 has 'class="sg-divergence"' "Divergence Meter 挂载点"
+has '随机变动率' "辉光管随机按钮"
+has 'data-alpha="0.571024"' "α 世界线初值"
+has 'data-beta="1.048596"' "β 世界线初值"
+has 'data-filter-all' "首页筛选可恢复全部文章"
+has 'data-post-results' "首页提供可替换的文章列表"
 
 # 数值必须是服务端直出的六位小数，这样禁用脚本时也对
 if grep -q 'data-value="1.048596"' "$BODY"; then
   ok "辉光管初值 1.048596（data-value 直出）"
 else
-  bad "辉光管初值不是 1.048596（检查 divergence_source 默认值）"
+  bad "辉光管初值不是 1.048596"
 fi
 if grep -q 'sg-divergence-digit' "$BODY" && grep -q 'sg-divergence__percent' "$BODY"; then
   ok "辉光管已按位拆分成数字单元与百分号"
@@ -555,7 +560,7 @@ detail 200 "/archives" "归档：世界线时间轴含 2026 与 2025 年份节�
 detail 200 "/categories" "分类总览：分支列表同时给出名称与篇数" \
   'sg-branch-list' 'sg-branch__count' '技术'
 detail 200 "/categories/tech" "分类页：世界线分支徽章" \
-  'sg-branch' '世界线分支' '技术'
+  'sg-branch' '世界线分支' '技术' 'data-post-results' '世界线观测笔记'
 detail 200 "/about" "关于页：研究所成员卡网格，且不套用友链外壳" \
   'sg-member-grid' '未来道具研究所' '站长' '!class="sg-friend-grid"'
 detail 200 "/friends" "友链页：友链卡片网格，且不渲染成员卡" \
@@ -565,7 +570,7 @@ detail "404" "/archives/__sg_preview_missing__" "错误页：CRT 错误终端" \
 
 # 首页横幅的节点数应与分类数一致（3 个分类都在上限 5 之内）。
 curl -s -H 'Accept: text/html,application/xhtml+xml' -o "$BODY" "$BASE_URL/"
-nodes="$(grep -o 'sg-worldline__node' "$BODY" | wc -l | tr -d ' ')"
+nodes="$(grep -o 'sg-worldline__label' "$BODY" | wc -l | tr -d ' ')"
 if [ "$nodes" -ge 3 ]; then
   ok "首页世界线横幅渲染出 $nodes 个分类节点"
 else

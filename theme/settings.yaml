@@ -47,16 +47,6 @@ spec:
           label: 默认开启简洁模式
           value: false
           help: "开启后扫描线、粒子、打字机与滚动数字等动效默认全部关闭，访客仍可在导航栏自行打开。"
-        - $formkit: select
-          name: divergence_source
-          label: Divergence Meter 数据源
-          value: attractor
-          options:
-            - label: 世界线变动率 1.048596%
-              value: attractor
-            - label: 站点真实文章数
-              value: live
-          help: "访客数、评论数等真实统计要等接入 umami 之后才会提供。"
         - $formkit: checkbox
           name: effects_particles
           label: 背景粒子

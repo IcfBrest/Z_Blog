@@ -26,6 +26,8 @@ export function resolveMotion(
 
 export function formatDivergence(value: unknown): string;
 
+export function nextDivergence(worldline: Worldline, previous: number, sample: number): number;
+
 export function padDigits(text: unknown): DivergenceUnit[];
 
 export function easeOutValue(from: number, to: number, t: number): number;

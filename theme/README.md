@@ -21,10 +21,12 @@ theme/
 │   ├── error/error.html    错误页（Halo 2 要求是 error/error.html，不是顶层 error.html）
 │   ├── partials/           构建期片段（不会单独进入产物）
 │   │   ├── layout.html     统一骨架：页头 / 内容区 / 页脚 / 动效开关
-│   │   ├── worldline-banner.html 首页世界线横幅（内联 SVG，节点来自分类）
+│   │   ├── worldline-banner.html 首页分类筛选与「全部」按钮
+│   │   ├── post-results.html     首页与分类页共用的文章列表和分页
 │   │   ├── post-meta.html  文章详情的 D-Mail 发送记录
 │   │   ├── post-card.html  文章卡片
 │   │   └── pagination.html 分页
+│   ├── images/             首页插画，α 使用 kurisu.webp，β 使用 mayuri.webp
 │   ├── css/
 │   │   ├── tokens.css      DR-1 配色 token + 世界线/动效变量（唯一颜色来源）
 │   │   ├── fonts.css       自托管字体引入
@@ -36,6 +38,7 @@ theme/
 │       ├── worldline.ts    α/β 世界线切换
 │       ├── motion.ts       简洁模式
 │       ├── divergence.ts   Divergence Meter
+│       ├── post-filter.ts  首页原地筛选，存在分页时按需读取分类页
 │       ├── typewriter.ts   打字机
 │       ├── particles.ts    星空粒子
 │       └── pointer-glow.ts 鼠标跟随辉光
@@ -155,7 +158,6 @@ cp theme.yaml settings.yaml "$DEST/"
 |---|---|---|---|
 | 默认世界线 | `worldline_default` | `beta`（橙红） | 访客首次到访的世界线；`alpha` 为蓝青 |
 | 简洁模式默认开启 | `plain_mode_default` | 关 | 打开后首次到访即关闭全部动效 |
-| Divergence 数据源 | `divergence_source` | `attractor` | `attractor` = 固定 1.048596%；`live` = 站点真实发布数 |
 | 星空粒子背景 | `effects_particles` | 开 | 关掉后不渲染 Canvas 粒子 |
 | 鼠标跟随辉光 | `effects_pointer_glow` | 开 | 关掉后不注册 `pointermove` |
 
@@ -380,21 +382,21 @@ bash theme/verify/preview-test.sh --keep --integrations --seo  # 连评论后端
 | 检查项 | 怎么看 | 合格标准 |
 |---|---|---|
 | 桌面布局 | 1440px 宽打开首页 | 内容居中、单列、两侧留白对称，无横向滚动条 |
-| 平板布局 | 缩到 900px 左右 | 留白收窄、标题略小，导航仍然一行展开 |
+| 平板布局 | 缩到 900px，再缩到 660px | 900px 及以下导航折叠，660px 及以下控件另起一行 |
 | 手机布局 | 缩到 390px 或真机 | 导航折叠成 `≡`，点开纵向展开；正文不出现横向滚动 |
 | 页头 | 滚动页面 | 页头吸顶，底部有绿色细边，标题在左上、导航在右 |
 | 页脚 | 滚到底部 | 有橙色 `非官方粉丝作品（fan homage），Steins;Gate © MAGES./Nitroplus` 一行 |
 | 字体 | 打开 DevTools → Network → Font | 只有本域名下的 `woff2` 请求，没有 `fonts.googleapis.com` |
 | 正文对比度 | 文章详情页正文 | 深底浅字，长时间阅读不刺眼；标题与正文层级分明 |
-| 链接与焦点 | Tab 键遍历 | 焦点环为橙色且清晰可见，链接悬停变亮绿 |
+| 链接与焦点 | Tab 键遍历 | 焦点环为橙色且清晰可见，正文链接带下划线 |
 | 代码块 | 含代码的文章 | 等宽字体、横向可滚动、不撑破容器 |
 | 404 | 访问 `/this-page-does-not-exist` | 显示「未找到该世界线」与返回首页链接 |
-| 世界线切换 | 点页头「世界线 β / α」 | 强调色、链接、边框在橙红与蓝青之间切换，刷新后保持 |
+| 世界线切换 | 点页头「世界线 β / α」 | α 显示牧濑红莉栖与冰蓝色，β 显示椎名真由理与暖橙色。变动率立即进入对应区间，刷新后保持所选世界线 |
 | 简洁模式 | 点页头「简洁模式 关 / 开」 | 扫描线、粒子、打字机、滚动数字同时停下，刷新后保持；再点能恢复。窄屏（≤480px）应仍能看到这五个字 |
-| Divergence Meter | 首页首屏 | 七位数字 + 小数点 + 百分号，每格都有暗底 + 橙边 + 内辉光（灯窗感，不是一段橙字）；点下方按钮在 1.048596% 与文章数之间滚动切换 |
+| Divergence Meter | 首页首屏 | α 初值 0.571024%，范围 0%–1%。β 初值 1.048596%，范围 1%–2%。点数字或「随机变动率」时，在当前区间重新随机，连续两次结果不同。简洁模式直接显示结果 |
 | 系统减少动效 | 系统开「减少动态效果」后首次访问（先清 `localStorage` 的 `sg-motion`） | 动效默认关闭，但手动点「开」仍然生效 |
 | 星空与鼠标辉光 | 桌面端移动鼠标 | 星点缓慢上移，指针附近有微弱辉光；触屏与窄屏不应出现 |
-| 世界线横幅 | 首页 hero 下方 | 一条横向世界线，节点数与分类数一致（≤5），首节点高亮；窄屏只留前 3 个 |
+| 分类筛选 | 首页「最新文章」旁 | 高亮当前选择，最多显示 5 个分类，窄屏显示前 3 个。点分类或筛选结果的翻页链接时，文章原地更新。点「全部」恢复原列表和分页 |
 | 评论区 | 打开任一文章页 | 正文下方出现「RINE 频道」区块与评论表单；样式跟随世界线主色，暗色底不突兀 |
 | 订阅入口 | 页脚 | 有「RSS 订阅」与「站点地图」两个链接，点开分别返回 XML |
 | SEO 元信息 | 查看页面源码 `<head>` | 有 `og:title`、`og:description`、`twitter:card`；站点地址配好后还会出现 `og:url` 与 `<link rel="canonical">` |

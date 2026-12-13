@@ -46,5 +46,6 @@ export function initWorldline(): void {
     current = current === "beta" ? "alpha" : "beta";
     store(current);
     sync();
+    document.dispatchEvent(new CustomEvent("sg:worldline", { detail: { worldline: current } }));
   });
 }

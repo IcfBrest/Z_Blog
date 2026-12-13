@@ -15,6 +15,7 @@
 - **WHEN** 访客点击导航栏的世界线切换控件
 - **THEN** `<html>` 的 `data-worldline` 在两个取值之间翻转
 - **AND** 强调色、链接色与边框色随之改变
+- **AND** 首页 α 显示牧濑红莉栖，β 显示椎名真由理，仪表停止旧动画并立即在切换后的区间内重新随机
 - **AND** 选择写入 `localStorage`，刷新页面后保持
 
 #### Scenario: 首次访问使用设置项默认值
@@ -42,19 +43,19 @@
 
 ### Requirement: 首页显示 Divergence Meter
 
-系统 SHALL 在首页 hero 区渲染辉光管样式的 Divergence Meter，显示六位小数与百分号，并支持两种数据源。
+系统 SHALL 在首页 hero 区渲染辉光管样式的 Divergence Meter，显示六位小数与百分号，并支持点击随机生成世界线变动率。
 
 #### Scenario: 默认显示世界线变动率
 
-- **WHEN** 访客打开首页且数据源为 `attractor`
-- **THEN** 页面显示 `1.048596%`
+- **WHEN** 访客打开首页
+- **THEN** 根据当前世界线显示初值，α 为 `0.571024%`，β 为 `1.048596%`
 - **AND** 数字按位拆分为独立辉光管单元，小数点与百分号同样按位出现
 
-#### Scenario: 切换到站点真实数据
+#### Scenario: 随机生成世界线变动率
 
-- **WHEN** 访客点击 Divergence Meter 的数据源切换控件
-- **THEN** 数值过渡到站点真实文章数
-- **AND** 过渡使用滚动数字动画；简洁模式下直接显示终值，不播放滚动
+- **WHEN** 访客点击辉光管数字或「随机变动率」
+- **THEN** 每次点击生成一个与上次不同的随机值，α 范围为 `0.000000%` 到 `1.000000%`，β 范围为 `1.000000%` 到 `2.000000%`，均含两端
+- **AND** 连续点击时从当前画面滚动至最后一次随机结果，简洁模式下直接显示终值
 
 ### Requirement: 动效只用 transform 与 opacity
 
@@ -68,12 +69,12 @@
 
 ### Requirement: 交互默认值可由主题设置项配置
 
-系统 SHALL 在主题设置中提供默认世界线、默认简洁模式、Divergence Meter 数据源、粒子开关与鼠标辉光开关五项。
+系统 SHALL 在主题设置中提供默认世界线、默认简洁模式、粒子开关与鼠标辉光开关四项。
 
 #### Scenario: 设置项齐备
 
 - **WHEN** 执行 `bash theme/verify/check-theme.sh --components`
-- **THEN** `theme/settings.yaml` 含上述五个设置项
+- **THEN** `theme/settings.yaml` 含上述四个设置项
 - **AND** 每个设置项的默认值都落在合法取值集合内
 
 #### Scenario: 修改默认值后生效

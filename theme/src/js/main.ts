@@ -10,6 +10,7 @@ import "../css/main.css";
 import { initWorldline } from "./worldline";
 import { initMotion } from "./motion";
 import { initDivergence } from "./divergence";
+import { initPostFilter } from "./post-filter";
 import { initTypewriter } from "./typewriter";
 import { initParticles } from "./particles";
 import { initPointerGlow } from "./pointer-glow";
@@ -21,6 +22,7 @@ function boot(): void {
   initMotion();
   initWorldline();
   initDivergence();
+  initPostFilter();
   initTypewriter();
   initParticles();
   initPointerGlow();

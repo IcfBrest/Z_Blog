@@ -23,7 +23,7 @@
   display: block;
   margin-bottom: 0.75rem;
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: 1.125rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
@@ -33,7 +33,7 @@
 .sg-comments__off {
   margin: 0;
   padding: 0.85rem 1rem;
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: var(--text-dim);
   background: var(--surface);
   border: 1px dashed var(--border);
@@ -80,6 +80,12 @@
   color: var(--text);
 }
 
+.sg-comments .atk-content,
+.sg-comments .atk-textarea {
+  font-size: var(--size-copy);
+  line-height: 1.75;
+}
+
 .sg-comments .atk-textarea {
   padding: 0.6rem 0.75rem;
   color: var(--text);
@@ -116,7 +122,7 @@
 /* 评论列表为空时也别留一大片空洞 */
 .sg-comments .atk-list-no-comment {
   color: var(--text-dim);
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 @media (max-width: 768px) {

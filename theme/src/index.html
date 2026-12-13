@@ -4,26 +4,18 @@
     <include src="meta.html" />
   </template>
 
-  <!--
-    Divergence Meter 的初值由服务端直出：data-value 是终值，可见文本也已按位拆成
-    辉光管单元（数字 / 小数点 / 百分号）。JS 只负责之后的滚动过渡，因此禁用脚本时
-    数值与排版都正确。
-    设置项读 theme.config.interaction.*（Halo 的 theme.config 按设置分组嵌套）。
-  -->
-  <section
-    class="sg-hero"
-    th:with="
-      source=${#strings.isEmpty(theme.config.interaction.divergence_source) ? 'attractor' : theme.config.interaction.divergence_source},
-      value=${#strings.equals(#strings.isEmpty(theme.config.interaction.divergence_source) ? 'attractor' : theme.config.interaction.divergence_source, 'live') ? #numbers.formatDecimal((posts != null ? posts.total : 0), 1, 6, 'POINT') : '1.048596'},
-      liveValue=${#numbers.formatDecimal((posts != null ? posts.total : 0), 1, 6, 'POINT')}
-    "
-  >
-    <p class="sg-hero__kicker">Divergence</p>
+  <section class="sg-hero sg-observatory">
+    <p class="sg-hero__typing" data-typing="El Psy Kongroo." aria-hidden="true">El Psy Kongroo.</p>
+    <h1 class="sg-hero__title" th:text="${site.title}">世界线观测站</h1>
+    <p class="sg-hero__desc">技术、生活与随想，记录世界线上的每一次相遇。</p>
 
-    <div
+    <!-- 初值由服务端按位渲染，启用脚本后整个仪表可点击。 -->
+    <button
       class="sg-divergence"
-      role="img"
-      th:attr="data-value=${value},data-live=${liveValue},data-source=${source},aria-label=${'世界线变动率 ' + value + '%'}"
+      type="button"
+      disabled
+      th:with="alphaValue='0.571024', betaValue='1.048596', value=${worldline == 'alpha' ? alphaValue : betaValue}"
+      th:attr="data-alpha=${alphaValue},data-beta=${betaValue},data-value=${value},aria-label=${'世界线变动率 ' + value + '%'}"
     >
       <span class="sg-divergence__value">
         <th:block th:each="i : ${#numbers.sequence(0, #strings.length(value) - 1)}">
@@ -35,27 +27,21 @@
         </th:block>
         <span class="sg-divergence__percent">%</span>
       </span>
-      <button
-        class="sg-divergence__toggle"
-        type="button"
-        aria-pressed="false"
-        th:attr="aria-label=${source == 'attractor' ? '当前显示世界线变动率，点击切换到站点真实文章数' : '当前显示站点真实文章数，点击切换到世界线变动率'}"
-      >
-        <span th:text="${source == 'attractor' ? '世界线变动率' : '站点观测值'}">世界线变动率</span>
-      </button>
-    </div>
-
-    <h1 class="sg-hero__title" th:text="${site.title}">世界线观测站</h1>
-    <p class="sg-hero__desc">技术 · 生活 · 碎碎念 —— 世界线收束之前的观测记录。</p>
-    <p class="sg-hero__typing" data-typing="El Psy Kongroo." aria-hidden="true">El Psy Kongroo.</p>
+      <span class="sg-divergence__toggle">
+        随机变动率
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+          <path d="M3 11a9 9 0 0 1 15-6l3 3m0-6v6h-6M21 13a9 9 0 0 1-15 6l-3-3m0 6v-6h6" />
+        </svg>
+      </span>
+    </button>
   </section>
 
-  <!-- DR-2：首页世界线 SVG 横幅，节点来自分类树的顶层分类 -->
-  <include src="worldline-banner.html"></include>
-
-  <ul class="sg-post-list">
-    <include src="post-card.html"></include>
-  </ul>
-
-  <include src="pagination.html"></include>
+  <section data-home-feed aria-label="最新文章">
+    <div class="sg-feed-head">
+      <h2>最新文章</h2>
+      <include src="worldline-banner.html"></include>
+    </div>
+    <p class="sg-feed-status" role="status"></p>
+    <include src="post-results.html"></include>
+  </section>
 </include>

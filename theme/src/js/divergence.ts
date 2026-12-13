@@ -1,111 +1,76 @@
-/**
- * Divergence Meter：把服务端直出的数值拆成辉光管单元，并在两种数据源之间滚动切换。
- *
- * 服务端已经渲染了终值文本与 data-value（禁用脚本时同样正确），本模块只负责
- * 「按位拆分 + 滚动过渡」。
- */
+import { easeOutValue, formatDivergence, nextDivergence, padDigits, resolveWorldline } from "./logic.mjs";
 
-import { formatDivergence, padDigits, easeOutValue } from "./logic.mjs";
-
-const ATTRACTOR = "1.048596";
 const ROLL_MS = 600;
 
-type Source = "attractor" | "live";
-
-function motionOff(): boolean {
-  return document.documentElement.getAttribute("data-motion") === "off";
-}
-
 export function initDivergence(): void {
-  const meter = document.querySelector<HTMLElement>(".sg-divergence");
+  const meter = document.querySelector<HTMLButtonElement>(".sg-divergence");
   if (!meter) return;
 
-  const valueEl = meter.querySelector<HTMLElement>(".sg-divergence__value");
-  if (!valueEl) return;
-
-  const toggle = meter.querySelector<HTMLButtonElement>(".sg-divergence__toggle");
-  const labelEl = toggle?.querySelector<HTMLElement>("span") ?? null;
-
-  const attractor = ATTRACTOR;
-  const live = meter.dataset.live && meter.dataset.live !== "" ? meter.dataset.live : "0.000000";
-
-  let source: Source = meter.dataset.source === "live" ? "live" : "attractor";
-  let current = source === "live" ? live : attractor;
+  // 0% 到 2% 始终只有一位整数，复用服务端渲染的灯窗和标点。
+  const cells = meter.querySelectorAll<HTMLElement>(".sg-divergence__value > span");
+  const readWorldline = () => resolveWorldline(document.documentElement.getAttribute("data-worldline"));
+  let worldline = readWorldline();
+  let current = Number(meter.dataset[worldline]);
+  let target = current;
   let frame = 0;
 
-  const render = (text: string): void => {
-    const fragment = document.createDocumentFragment();
-    for (const unit of padDigits(text)) {
-      const span = document.createElement("span");
-      // 类名必须与 main.css 的单横线选择器一致：BEM 的双下划线在 Thymeleaf 里是
-      // 表达式预处理分隔符，模板层面已经改名为 -digit / -dot，这里不能再用 __。
-      if (unit.type === "digit") span.className = "sg-divergence-digit";
-      else if (unit.type === "dot") span.className = "sg-divergence-dot";
-      else span.className = "sg-divergence__percent";
-      span.textContent = unit.value;
-      fragment.appendChild(span);
-    }
-    valueEl.replaceChildren(fragment);
+  const render = (value: number): void => {
+    current = value;
+    const units = padDigits(formatDivergence(value));
+    cells.forEach((cell, i) => {
+      if (cell.textContent !== units[i].value) cell.textContent = units[i].value;
+    });
   };
 
-  const syncAria = (): void => {
-    const value = source === "live" ? live : attractor;
-    meter.setAttribute("aria-label", `世界线变动率 ${value}%`);
-    if (toggle) {
-      toggle.setAttribute("aria-pressed", source === "live" ? "true" : "false");
-      toggle.setAttribute(
-        "aria-label",
-        source === "attractor"
-          ? "当前显示世界线变动率，点击切换到站点真实文章数"
-          : "当前显示站点真实文章数，点击切换到世界线变动率",
-      );
-    }
-    if (labelEl) labelEl.textContent = source === "attractor" ? "世界线变动率" : "站点观测值";
+  const syncTarget = (): void => {
+    const text = formatDivergence(target);
+    meter.dataset.value = text;
+    meter.title = worldline === "alpha" ? "α 世界线 · 0%–1%" : "β 世界线 · 1%–2%";
+    meter.setAttribute("aria-label", `随机变动率，当前世界线变动率 ${text}%`);
   };
 
-  const animateTo = (target: string): void => {
+  // 首屏脚本可能已恢复访客的世界线，覆盖了 Halo 的默认值。
+  render(current);
+  syncTarget();
+  meter.disabled = false;
+  document.addEventListener("sg:worldline", () => {
     window.cancelAnimationFrame(frame);
+    worldline = readWorldline();
+    target = nextDivergence(worldline, target, Math.random());
+    // 立即进入新区间，避免沿用上一条世界线的动画中间值。
+    render(target);
+    syncTarget();
+  });
 
-    const from = Number(current);
-    const to = Number(target);
+  meter.addEventListener("click", () => {
+    window.cancelAnimationFrame(frame);
+    target = nextDivergence(worldline, target, Math.random());
+    syncTarget();
 
-    if (motionOff() || !Number.isFinite(from) || !Number.isFinite(to) || from === to) {
-      current = target;
-      render(current);
+    if (document.documentElement.getAttribute("data-motion") === "off") {
+      render(target);
       return;
     }
 
+    // 连点时从当前画面接着滚动，只保留最后一次点击的目标。
+    const from = current;
     const start = performance.now();
     const tick = (now: number): void => {
-      const progress = Math.min(1, (now - start) / ROLL_MS);
+      const progress = (now - start) / ROLL_MS;
       if (progress >= 1) {
-        current = target;
-        render(current);
+        render(target);
         return;
       }
-      render(formatDivergence(easeOutValue(from, to, progress)));
+      render(easeOutValue(from, target, progress));
       frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
-  };
-
-  render(current);
-  syncAria();
-
-  toggle?.addEventListener("click", () => {
-    source = source === "attractor" ? "live" : "attractor";
-    meter.dataset.source = source;
-    syncAria();
-    animateTo(source === "live" ? live : attractor);
   });
 
-  // 简洁模式打开时立刻定格到终值，避免动画卡在半路
   document.addEventListener("sg:motion", (event) => {
-    const detail = (event as CustomEvent<{ motion: string }>).detail;
-    if (detail?.motion === "off") {
+    if ((event as CustomEvent<{ motion: string }>).detail?.motion === "off") {
       window.cancelAnimationFrame(frame);
-      current = source === "live" ? live : attractor;
-      render(current);
+      render(target);
     }
   });
 }
