@@ -95,28 +95,29 @@ pnpm build
 
 ## 安装到本地 Halo
 
-两种方式，任选其一：
-
-**方式一：上传 zip（与线上一致）**
+### 初次安装
 
 1. `cd theme && pnpm build`
 2. 打开 `http://localhost:8090/console` → 外观 → 主题 → 安装主题 → 上传 `theme/dist/z-blog-sg-<版本>.zip`
 3. 启用该主题
 
-**方式二：直接放进主题目录（开发时更快）**
+### 日常预览
+
+在本地安装并启用主题后，启动 Docker Desktop，在仓库根目录运行以下命令。
 
 ```bash
-cd theme && pnpm build-only
-DEST=../deploy/data/halo2/themes/z-blog-sg
-rm -rf "$DEST"
-mkdir -p "$DEST"
-cp -r templates/. "$DEST/"
-cp theme.yaml settings.yaml "$DEST/"
+pnpm --dir theme preview:local
 ```
 
-安装目录名必须正好是 `z-blog-sg`，否则 Halo 会认为 `metadata.name` 不匹配而拒绝加载。改完模板重新 `pnpm build-only` 后，在控制台「主题 → 重新加载」即可看到效果，不用反复上传 zip。
+脚本先用 Vite 构建，再用 `deploy/docker-compose.dev.yml` 启动本地 Halo、PostgreSQL 和 Artalk。开发配置关闭 Thymeleaf 缓存，把 `theme/templates/` 只读挂载到容器内已安装主题的模板目录。原有文章、主题设置和已安装的模板都保留。请勿在线上使用开发配置。
 
-想边改边看：`pnpm dev`（=`vite build --watch`），另开一个终端刷页面。
+保持一个监听进程运行，修改 `theme/src/` 下的模板、共用片段、样式、脚本或图片，看到构建完成后刷新 [首页](http://localhost:8090/)。Ctrl+C 停止监听，站点继续运行。
+
+修改 `theme.yaml` 或 `settings.yaml` 后需要另行同步配置。先停止监听，在仓库根目录运行以下命令切回安装版，再通过 Halo 后台更新主题包。完成后可重新启动开发预览。
+
+```bash
+docker compose -f deploy/docker-compose.yml up -d halodb halo
+```
 
 ## 新增页面模板
 
@@ -218,7 +219,7 @@ CSS 是靠「页面根节点的类」区分这两页的：`page.html` 先把 `sg
 | 设置项 | 键 | 默认 | 说明 |
 |---|---|---|---|
 | 启用评论 | `comments_enabled` | 开 | 关掉后文章与页面都不渲染评论区 |
-| 评论服务地址 | `comments_server` | 空 | 空 = 同源 `/artalk`；本地没有 Caddy，要填 `http://localhost:23366` |
+| 评论服务地址 | `comments_server` | 空 | 留空时本地 HTTP 的 localhost 或 127.0.0.1 在 8090 端口自动连接同主机的 23366 端口，其他环境使用同源 `/artalk` |
 | 评论站点名 | `comments_site_name` | 空 | 空 = 用站点标题；**必须与 Artalk 后台的站点名一致** |
 
 注意：Artalk 前端配置里只有 `site`（站点名），**没有 siteKey** —— 实测 2.10.0 的 `dist/Artalk.js` 里 `siteKey` 出现 0 次。所以主题不提供 siteKey 设置项，评论是按站点名归属的。
@@ -227,12 +228,12 @@ CSS 是靠「页面根节点的类」区分这两页的：`page.html` 先把 `sg
 
 1. `src/partials/comments.html` 输出挂载点：`#sg-comments`，并把服务地址与站点名写进 `data-server` / `data-site`（服务端直出，禁用 JS 也不报错）。
 2. `src/js/comments.ts` 读这两个属性，注入 `<server>/dist/Artalk.css` 与 `Artalk.js`，然后 `Artalk.init({ el, server, site, pageKey: location.pathname })`。
-3. 成功时挂载点带 `data-sg-ready="1"` 并移除占位文案；失败时带 `data-sg-failed="1"` 并把占位文案改成「RINE 频道连接失败」，**不影响正文阅读**。
+3. 频道标题显示连接状态。Artalk 加载评论后，访客消息靠左，服务端徽章为「管理员」「站长」或「Admin」的消息靠右高亮。昵称相同不会触发站长样式。
 4. 是否显示还受 Halo 内容自身的「允许评论」开关约束（模板里的 `haloCommentEnabled`）。
 
 ### 排查
 
-- 页面能看到「RINE 频道」标题与「正在接入 RINE 频道……」→ 说明挂载点渲染了，但脚本没取到资源：检查 `data-server` 是否指向可达的地址。
+- 若标题显示「连接失败」，检查 Artalk 容器、服务端口和站点配置。
 - 浏览器控制台报 `Artalk 全局对象不存在` → `dist/Artalk.js` 返回的不是 JS（多半是 404 页面或反代前缀没剥）。
 - 评论发不出去 → Artalk 后台站点名与 `comments_site_name` 不一致，评论落到了别的站点。
 
@@ -247,7 +248,7 @@ CSS 是靠「页面根节点的类」区分这两页的：`page.html` 先把 `sg
 
 装配步骤：
 
-1. 控制台「插件」页确认 **Plugin Search Widget** 已安装并启用，且版本 ≥ 1.8.0（需要 Halo 2.26+）。
+1. 控制台「插件」页确认 **Plugin Search Widget** 已安装并启用。本地已验证 Halo 2.27.0 自带的插件 1.7.1。
 2. 打开首页，页头右侧出现「搜索 /」按钮。
 3. 首次搜索前索引可能还在建，返回空结果属正常，等索引汇总完成后即可命中。
 
@@ -257,7 +258,7 @@ CSS 是靠「页面根节点的类」区分这两页的：`page.html` 先把 `sg
 |---|---|---|
 | 页头没有搜索按钮 | 插件未安装或未启用 | 控制台插件页确认状态为「已启用」 |
 | 按钮在但点了没反应 | 插件脚本未加载完或被拦截 | 看控制台是否 `SearchWidget` 未定义；脚本就绪后按钮自动可用，始终拿不到会自动摘除按钮 |
-| 搜索返回 404 | 插件版本过低 | 本项目验证的是 v1.8.0 |
+| 搜索返回 404 | 插件或公开搜索接口不可用 | 核对插件启用状态、Halo 版本和反向代理配置 |
 
 ## 看板娘
 

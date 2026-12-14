@@ -6,6 +6,7 @@
   "description": "命运石之门风格的个人博客主题（非官方粉丝作品）",
   "scripts": {
     "dev": "vite build --watch",
+    "preview:local": "node preview-local.mjs",
     "build": "vite build && theme-package",
     "build-only": "vite build"
   },

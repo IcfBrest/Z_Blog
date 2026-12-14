@@ -559,10 +559,10 @@
   --halo-search-widget-base-border-radius: var(--radius);
   --halo-search-widget-content-color: var(--text);
   --halo-search-widget-muted-color: var(--text-dim);
-  --halo-search-widget-primary-color: var(--accent);
+  --halo-search-widget-primary-color: var(--search-highlight);
   --halo-search-widget-divider-color: var(--border);
-  --halo-search-widget-hit-bg-color: var(--border);
-  --halo-search-widget-modal-bg-color: var(--bg-deep);
+  --halo-search-widget-hit-bg-color: var(--search-hit);
+  --halo-search-widget-modal-bg-color: var(--surface);
   --halo-search-widget-modal-layer-color: var(--overlay);
   --halo-search-widget-kbd-border-color: var(--border);
   --halo-search-widget-kbd-shadow: none;

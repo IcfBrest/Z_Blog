@@ -113,14 +113,14 @@ docker volume rm sg-blog-halodb-data          # 彻底删除数据库（不可�
 | `http://localhost:23366` | 直接访问 Artalk（本地调试、探活） |
 | `http://<你的域名>/artalk/` | 线上入口，由 Caddy 剥掉 `/artalk` 前缀后转发 |
 
-> 本地没有 Caddy，所以**本地**的评论后台要从 `http://localhost:23366/sidebar/` 进入，主题设置里的「评论服务地址」也要填 `http://localhost:23366`。线上留空即可（默认 `/artalk`，同域名走 Caddy）。
+> 本地评论后台为 [Artalk 控制中心](http://localhost:23366/sidebar/)。使用默认端口时，主题会在本地预览时直连 23366，在线上使用同域名的 `/artalk`。
 
 ### 首次使用：创建管理员并新建站点
 
-1. 起站后打开 Artalk 后台。第一次进入会让你注册管理员账号，**第一个注册的账号自动成为管理员**，请立刻注册，别让这个位置空着。
-2. 在后台「站点」里新建站点：**名称必须与主题设置里的「评论站点名」一致**，URL 填站点对外地址（本地 `http://localhost:8090`，线上 `https://<你的域名>`）。
+1. 首次启动后在仓库根目录执行 `docker compose -f deploy/docker-compose.yml exec artalk artalk admin`，按提示创建独立的评论管理员，再登录控制中心。已有管理员时直接登录。详见 [Artalk 管理员文档](https://artalk.js.org/zh/guide/backend/multi-site.html)。
+2. 在后台「站点」核对默认站点，缺失时再创建。名称须与主题的「评论站点名」一致，URL 填站点对外地址（本地 `http://localhost:8090`，线上 `https://<你的域名>`）。
 3. 打开 Halo Console → 外观 → 主题 → 世界线观测站 → 设置 → **集成**，填写：
-   - 评论服务地址：线上留空；本地填 `http://localhost:23366`。
+   - 默认端口下评论服务地址留空，自定义端口时填写完整服务地址。
    - 评论站点名：与第 2 步的名称一致。
 4. 评论是否真的显示还取决于两处：文章/页面自身的「允许评论」开关（Halo 内容设置），以及主题设置里的「启用评论」。
 

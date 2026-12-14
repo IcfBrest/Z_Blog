@@ -7,15 +7,27 @@
     sgSite=${theme.config.integration.comments_site_name},
     sgServerUrl=${#strings.isEmpty(sgServer) ? '/artalk' : sgServer},
     sgSiteName=${#strings.isEmpty(sgSite) ? site.title : sgSite},
-    sgAllow=${sgOn and haloCommentEnabled}"
+    sgAllow=${sgOn and haloCommentEnabled and (post == null or post.spec.allowComment != false) and (singlePage == null or singlePage.spec.allowComment != false)}"
 >
+  <header class="sg-comments__bar" th:if="${sgAllow}">
+    <h2 id="sg-rine-title">
+      <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+        <path d="M5 4h14a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8l-6 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/>
+        <path stroke-linecap="round" d="M8 11h.1m4 0h.1m4 0h.1"/>
+      </svg>
+      RINE 频道
+    </h2>
+    <span class="sg-comments__status" role="status">连接中</span>
+  </header>
   <section
     th:if="${sgAllow}"
     id="sg-comments"
     class="sg-comments__mount"
+    aria-labelledby="sg-rine-title"
     th:attr="data-server=${sgServerUrl},data-site=${sgSiteName}"
   >
-    <p class="sg-comments__hint">正在接入 RINE 频道……</p>
+    <p class="sg-comments__hint">正在载入留言…</p>
+    <noscript>请启用 JavaScript 查看和发送留言。</noscript>
   </section>
 
   <p th:unless="${sgAllow}" class="sg-comments__off">评论已关闭。</p>

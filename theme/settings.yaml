@@ -70,7 +70,7 @@ spec:
           label: 评论服务地址
           value: ""
           placeholder: "留空表示 /artalk"
-          help: "线上留空即可（同域名由 Caddy 把 /artalk 转发给评论后端）；本地没有 Caddy，填 http://localhost:23366。"
+          help: "留空时本地 localhost:8090 自动连接 23366 端口，线上使用同域名 /artalk。自定义端口请填写完整服务地址。"
         - $formkit: text
           name: comments_site_name
           label: 评论站点名

@@ -1,0 +1,12 @@
+# 仅用于已安装 z-blog-sg 的本地站点，保留原安装目录和主题设置。
+services:
+  halo:
+    environment:
+      SPRING_THYMELEAF_CACHE: "false"
+    volumes:
+      - type: bind
+        source: ../theme/templates
+        target: /root/.halo2/themes/z-blog-sg/templates
+        read_only: true
+        bind:
+          create_host_path: false

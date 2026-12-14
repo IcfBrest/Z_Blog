@@ -669,10 +669,16 @@ if [ "$DO_INTEGRATIONS" -eq 1 ]; then
   else
     bad "构建后的 CSS 缺少 .sg-comments__mount"
   fi
-  if printf '%s' "$css_all" | grep -q 'RINE'; then
-    ok "评论区带 RINE 频道标识"
+  if grep -q 'RINE 频道' "$TPL/post.html" && grep -q 'sg-comments__status' "$TPL/page.html"; then
+    ok "评论区带 RINE 频道标题与连接状态"
   else
     bad "评论区缺少 RINE 频道标识"
+  fi
+  if [[ "$css_all" == *".sg-owner"* && "$css_all" == *"row-reverse"* && "$css_all" == *"D-Mail"* ]] \
+    && grep -q 'badge_name' "$js_src" && grep -q 'comment-rendered' "$js_src"; then
+    ok "站长消息依据 Artalk 徽章靠右排列，日期带 D-Mail 标识"
+  else
+    bad "RINE 站长消息样式或日期缺失"
   fi
   atk_count="$(printf '%s' "$css_all" | grep -o '\.atk-[a-z-]*' | sort -u | wc -l | tr -d ' ')"
   if [ "$atk_count" -ge 4 ]; then

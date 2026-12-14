@@ -609,7 +609,7 @@ if [ "$INTEGRATIONS" -eq 1 ]; then
 
   # 主题侧：文章页与独立页面都要挂上评论容器，并把服务地址/站点名直出到 data-*
   detail 200 "/archives/tech-1" "文章页挂载评论区（服务地址与站点名直出）" \
-    'id="sg-comments"' 'sg-comments__mount' 'data-server=' 'data-site='
+    'id="sg-comments"' 'sg-comments__mount' 'data-server=' 'data-site=' 'RINE 频道' 'sg-comments__status'
   detail 200 "/about" "独立页面同样挂载评论区" 'id="sg-comments"'
 
   if grep -qF 'data-server="/artalk"' "$BODY"; then
@@ -752,7 +752,7 @@ if [ "$PLUGINS" -eq 1 ]; then
     bad "$label（$path）异常： 缺$miss"
   }
 
-  # 搜索插件随 Halo 镜像预置且默认启用，这里只验证它的前端资源与模板输出的按钮。
+  # 搜索插件随 Halo 镜像预置且默认启用。用它的公开搜索接口验证已发布文章的索引。
   # 刻意不去动它的启停状态：对已启用的插件重复 PUT plugin-state 会让它进入重启，
   # 期间模板拿不到插件，断言会随机变红。
   wait_url "/plugins/PluginSearchWidget/assets/static/search-widget.iife.js" "搜索插件脚本"
@@ -766,6 +766,24 @@ if [ "$PLUGINS" -eq 1 ]; then
 
   # 插件就绪后，首页应当出现搜索按钮，并由 Halo 自动注入插件自己的脚本
   wait_html "/" "首页出现搜索入口并注入插件脚本" 'data-sg-search' 'search-widget.iife.js'
+  # 新文章异步建索引，给首次启动的环境留出等待时间。正文关键字没有出现在标题中。
+  check_search_hit() {
+    local keyword="$1" slug="$2" label="$3" attempt
+    for attempt in {1..12}; do
+      # 用标准输入传 UTF-8 JSON，避免 Windows curl 经命令行参数转码。
+      if printf '{"keyword":"%s","limit":20}' "$keyword" \
+        | curl -fsS --max-time 5 -o "$TMP/search.json" -H 'Content-Type: application/json' --data-binary @- \
+        "$BASE_URL/apis/api.halo.run/v1alpha1/indices/-/search" \
+        && grep -Fq "/archives/$slug" "$TMP/search.json"; then
+        ok "搜索命中$label（$keyword → $slug）"
+        return
+      fi
+      sleep 1
+    done
+    bad "搜索未命中$label（$keyword → $slug）"
+  }
+  check_search_hit '世界线' tech-1 '标题'
+  check_search_hit '探针正文' life-1 '正文'
 fi
 
 # ── 清理 ─────────────────────────────────────────────────

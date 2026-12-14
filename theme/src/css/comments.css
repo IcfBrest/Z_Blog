@@ -1,137 +1,245 @@
-/* ── 评论区：RINE 频道 ────────────────────────────────────
- *
- * Artalk 自己的样式由它运行时注入 dist/Artalk.css（加载顺序在本文件之后），
- * 所以这里的每条覆盖都写成 .sg-comments .atk-xxx（0,2,0），靠选择器权重取胜，
- * 不依赖加载顺序，也不用 !important。
- *
- * 只用语义变量取色，跟随 α/β 世界线与 token 调整。
- */
-
+/* RINE 频道。Artalk 的样式在挂载时才载入，用频道容器限定覆盖范围。 */
 .sg-comments {
-  margin-top: 3rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--border);
+  margin-top: 2.75rem;
+  padding: clamp(0.875rem, 3vw, 1.75rem);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--bg-deep);
 }
 
-.sg-comments__mount {
-  min-height: 4rem;
+.sg-comments__bar,
+.sg-comments__bar h2,
+.sg-comments__status {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
-/* 频道名：当作 RINE 的会话标题 */
-.sg-comments__mount::before {
-  content: "RINE 频道";
-  display: block;
-  margin-bottom: 0.75rem;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+.sg-comments__bar {
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.sg-comments__bar h2 {
+  margin: 0;
+  font: 700 1.25rem/1.5 var(--font-display);
+  letter-spacing: 0.055em;
+  color: var(--heading);
+}
+
+.sg-comments__bar svg {
   color: var(--accent);
 }
 
+.sg-comments__status,
 .sg-comments__hint,
 .sg-comments__off {
   margin: 0;
-  padding: 0.85rem 1rem;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   color: var(--text-dim);
-  background: var(--surface);
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
 }
 
-/* ── Artalk 外观覆盖 ───────────────────────────────────── */
-
-.sg-comments .atk-comment-wrap {
-  padding: 0.85rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.sg-comments .atk-comment-wrap:hover {
-  border-color: var(--accent-dim);
-}
-
-.sg-comments .atk-comment-children {
-  margin-left: 0.75rem;
-  padding-left: 0.85rem;
-  border-left: 1px solid var(--border);
-}
-
-.sg-comments .atk-list {
-  gap: 0.9rem;
-}
-
-.sg-comments .atk-avatar {
-  border: 1px solid var(--border);
+.sg-comments__status::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
+  background: currentColor;
 }
 
-.sg-comments .atk-nick,
-.sg-comments .atk-badge {
-  color: var(--accent);
-  font-family: var(--font-display);
+.sg-comments__status[data-state="online"]::before {
+  background: var(--term);
 }
 
-.sg-comments .atk-content,
-.sg-comments .atk-textarea,
-.sg-comments .atk-actions {
-  color: var(--text);
+.sg-comments__status[data-state="offline"] {
+  color: var(--nixie);
 }
 
-.sg-comments .atk-content,
-.sg-comments .atk-textarea {
-  font-size: var(--size-copy);
-  line-height: 1.75;
+.sg-comments .sg-comments__mount.artalk,
+body .atk-layer-wrap.atk-dark-mode {
+  --at-color-font: var(--text);
+  --at-color-deep: var(--heading);
+  --at-color-meta: var(--text-dim);
+  --at-color-sub: var(--text-dim);
+  --at-color-grey: var(--text-dim);
+  --at-color-bg: var(--surface);
+  --at-color-bg-grey: var(--bg);
+  --at-color-bg-light: var(--accent-wash);
+  --at-color-bg-transl: var(--bar);
+  --at-color-bg-grey-transl: var(--bar);
+  --at-color-border: var(--border);
+  --at-color-main: var(--accent);
+  --at-color-light: var(--accent);
+  --at-color-gradient: linear-gradient(transparent, var(--bg-deep));
+  font-family: var(--font-body);
 }
 
-.sg-comments .atk-textarea {
-  padding: 0.6rem 0.75rem;
-  color: var(--text);
-  background: var(--bg-deep);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.sg-comments .atk-main-editor {
+  border-radius: 0.85rem;
+  margin-bottom: 1.25rem;
 }
 
-.sg-comments .atk-textarea:focus {
+.sg-comments .atk-main-editor:focus-within {
   border-color: var(--accent);
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
 }
 
-.sg-comments .atk-btn,
-.sg-comments .atk-send-btn {
-  font-family: var(--font-display);
+.sg-comments .atk-main-editor > .atk-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.55rem;
+  background: var(--bg);
+}
+
+.sg-comments .atk-main-editor > .atk-header input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  padding: 0.55rem;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.sg-comments .atk-main-editor > .atk-textarea-wrap > .atk-textarea {
+  min-height: 7rem;
+  padding: 0.9rem 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.sg-comments .atk-main-editor :is(input, textarea)::placeholder {
+  color: var(--text-dim);
+  opacity: 1;
+}
+
+.sg-comments .atk-main-editor > .atk-bottom {
+  padding: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.sg-comments .atk-main-editor > .atk-bottom .atk-send-btn {
+  min-height: 2.5rem;
+  border-radius: 0.6rem;
   color: var(--bg-deep);
   background: var(--accent);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: background var(--motion-fast) var(--motion-ease);
+  font-size: 1rem;
+  font-weight: 700;
 }
 
-.sg-comments .atk-btn:hover,
-.sg-comments .atk-send-btn:hover {
+.sg-comments .atk-main-editor > .atk-bottom .atk-send-btn:hover {
   background: var(--accent-dim);
 }
 
-.sg-comments .atk-dark-mode .atk-comment-wrap {
-  background: var(--bg-deep);
+.sg-comments .atk-main-editor :is(input, textarea, button):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
-/* 评论列表为空时也别留一大片空洞 */
+/* 每个气泡只包住正文。回复作为独立消息，不能继承上级消息的方向。 */
+.sg-comments .atk-comment-wrap {
+  border: 0;
+  padding-block: 0.65rem;
+}
+
+.sg-comments .atk-comment-wrap > .atk-comment {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0;
+}
+
+.sg-comments .atk-comment > .atk-avatar {
+  flex: none;
+}
+
+.sg-comments .atk-comment-wrap > .atk-comment > .atk-avatar img {
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+}
+
+.sg-comments .atk-comment-wrap > .atk-comment > .atk-main {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.sg-comments .atk-comment > .atk-main > .atk-header {
+  font-size: 0.9375rem;
+  gap: 0.25rem;
+}
+
+.sg-comments .atk-comment .atk-date::before {
+  content: "D-Mail 接收时间 · ";
+  white-space: pre;
+}
+
+.sg-comments .atk-comment > .atk-main > .atk-body {
+  width: fit-content;
+  max-width: min(88%, 46rem);
+  padding: 0.7rem 1rem;
+  border-radius: 0.25rem 1rem 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sg-comments .atk-comment .atk-content {
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.sg-comments .sg-owner > .atk-comment {
+  flex-direction: row-reverse;
+}
+
+.sg-comments .sg-owner > .atk-comment > .atk-main > .atk-header,
+.sg-comments .sg-owner > .atk-comment > .atk-main > .atk-footer .atk-actions {
+  justify-content: flex-end;
+}
+
+.sg-comments .sg-owner > .atk-comment > .atk-main > .atk-body {
+  margin-left: auto;
+  border-radius: 1rem 0.25rem 1rem 1rem;
+  border-color: var(--accent-dim);
+  background: var(--accent-wash);
+}
+
+.sg-comments .sg-owner > .atk-comment > .atk-avatar img {
+  border-color: var(--accent);
+}
+
 .sg-comments .atk-list-no-comment {
   color: var(--text-dim);
   font-size: 1rem;
 }
 
-@media (max-width: 768px) {
-  .sg-comments {
-    margin-top: 2rem;
+@media (max-width: 600px) {
+  .sg-comments .atk-comment-wrap > .atk-comment {
+    gap: 0.45rem;
   }
 
-  .sg-comments .atk-comment-children {
-    margin-left: 0.35rem;
-    padding-left: 0.5rem;
+  .sg-comments .atk-comment-wrap > .atk-comment > .atk-avatar img {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .sg-comments .atk-comment > .atk-main > .atk-body {
+    max-width: 100%;
+    padding: 0.55rem 0.8rem;
+  }
+
+  .sg-comments .atk-comment > .atk-main > .atk-header .atk-date {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    font-size: 0.8125rem;
+  }
+
+  .sg-comments .atk-comment .atk-date::before {
+    content: "D-Mail · ";
+  }
+
+  .sg-comments .sg-owner > .atk-comment > .atk-main > .atk-header .atk-date {
+    justify-content: flex-end;
   }
 }

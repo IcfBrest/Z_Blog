@@ -83,6 +83,22 @@
     └── add-comments-and-seo/                #   M4a
 ```
 
+## 日常开发预览
+
+本地已安装并启用 `z-blog-sg` 时，先启动 Docker Desktop，然后在仓库根目录执行以下命令。初次检出源码时先运行 `pnpm --dir theme install --frozen-lockfile`。
+
+```bash
+pnpm --dir theme preview:local
+```
+
+等终端提示就绪后打开 [首页](http://localhost:8090/) 或 [管理后台](http://localhost:8090/console/)。保持一个监听终端运行，保存 `theme/src/` 下的文件后刷新页面即可。按 Ctrl+C 结束监听。要同时停止本地博客，另执行以下命令。
+
+```bash
+docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.dev.yml stop halo halodb artalk
+```
+
+预览会复用已有站点数据，并启动 Halo、PostgreSQL 和 Artalk。打开一篇文章即可在底部留言。点击页头搜索或按 `/` 查找标题和正文，方向键选择结果，回车打开，Esc 关闭。切换回安装版或更新主题配置请看[开发说明](theme/README.md#日常预览)。日常开发请勿使用下方的 `--reset`，它会清除测试数据。
+
 ## 本地快速开始
 
 需要 Docker（含 Compose v2）。首次启动约需拉取 600 MB 以上镜像。
@@ -109,7 +125,7 @@ docker compose -f deploy/docker-compose.yml down           # 停止（数据保�
 装上 Steins;Gate 主题：
 
 ```bash
-# 1. 构建主题包（产出 theme/dist/z-blog-sg-1.8.0.zip）
+# 1. 构建主题包（产出 theme/dist/z-blog-sg-1.8.1.zip）
 (cd theme && pnpm install && pnpm build)
 
 # 2. 一条命令完成 起站 → 初始化 → 安装 → 激活 → 路由与组件断言，并保留站点

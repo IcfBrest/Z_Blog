@@ -19,6 +19,9 @@
   --sg-text: #f4f7ff;
   --sg-panel: #192437;
   --sg-text-dim: #bdcde2;
+  /* 插件将同一颜色用于选中背景和未选中的命中词，需同时兼顾白字和深底。 */
+  --search-hit: #010305;
+  --search-highlight: #c35521;
   --sg-border: #415268;
   --sg-nixie-glow: rgba(255, 126, 31, 0.42);
   --sg-alpha-dim: #55a7cf;
@@ -101,6 +104,7 @@
 
 /* α 世界线：冰蓝强调 */
 :root[data-worldline="alpha"] {
+  --search-highlight: #0e7fa9;
   --accent: var(--sg-alpha);
   --accent-dim: var(--sg-alpha-dim);
   --link: var(--sg-alpha);

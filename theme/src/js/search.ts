@@ -21,11 +21,12 @@ function readWidget(): SearchWidgetGlobal | null {
 }
 
 /** 焦点在可输入元素里时，`/` 是正常字符，不能被当成快捷键 */
-function isTyping(): boolean {
-  const active = document.activeElement;
-  if (!(active instanceof HTMLElement)) return false;
-  if (active.isContentEditable) return true;
-  return active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT";
+function isTyping(event: KeyboardEvent): boolean {
+  // 搜索弹窗使用 Shadow DOM，document.activeElement 只能取到外层宿主。
+  return event.composedPath().some((el) =>
+    el instanceof HTMLElement &&
+    (el.isContentEditable || el.matches('input, textarea, select, [role="textbox"], search-modal')),
+  );
 }
 
 export function initSearch(): void {
@@ -42,8 +43,8 @@ export function initSearch(): void {
 
     document.addEventListener("keydown", (event: KeyboardEvent) => {
       if (event.key !== SHORTCUT_KEY) return;
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (isTyping()) return;
+      if (event.defaultPrevented || event.isComposing || event.repeat) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event)) return;
       event.preventDefault();
       widget.open();
     });
