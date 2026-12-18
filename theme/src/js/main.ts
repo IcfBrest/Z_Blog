@@ -17,12 +17,16 @@ import { initPointerGlow } from "./pointer-glow";
 import { initComments } from "./comments";
 import { initSearch } from "./search";
 import { initSealed } from "./sealed";
+import { addContents, initFriends } from "./reading";
 
 function boot(): void {
   initMotion();
   initWorldline();
   initDivergence();
   initPostFilter();
+  initFriends();
+  const article = document.querySelector<HTMLElement>(".sg-terminal__body > .sg-article-content:not([hidden])");
+  if (article) addContents(article);
   initTypewriter();
   initParticles();
   initPointerGlow();

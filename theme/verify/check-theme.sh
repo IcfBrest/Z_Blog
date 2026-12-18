@@ -465,6 +465,20 @@ if [ "$DO_PAGES" -eq 1 ]; then
     bad "D-Mail 元信息缺少「未观测」回退文案"
   fi
 
+  if grep -q 'addContents(article)' "$ROOT/src/js/main.ts" && grep -q 'addContents(content)' "$ROOT/src/js/sealed.ts" \
+    && grep -q 'sg-contents' "$CSS_FILE"; then
+    ok "普通文章和解锁后的 D-Mail 共用目录"
+  else
+    bad "文章目录缺少入口或样式"
+  fi
+
+  if grep -q 'sg-footer__line' "$TPL/index.html" && grep -q 'sg-member__line' "$TPL/page.html" \
+    && grep -q 'querySelectorAll.*data-worldline-label' "$ROOT/src/js/worldline.ts"; then
+    ok "页脚和关于页成员卡接入世界线切换"
+  else
+    bad "世界线标签未覆盖页脚与关于页"
+  fi
+
   # 3) 归档时间轴
   if grep -q 'sg-timeline' "$TPL/archives.html" && grep -q 'sg-timeline__year' "$TPL/archives.html" \
     && grep -q 'sg-timeline__month' "$TPL/archives.html"; then

@@ -44,7 +44,7 @@ services:
     ports:
       # 只绑定回环地址：本地直接访问 8090，线上由 Caddy 经容器网络反代。
       # 写成 0.0.0.0:8090 会把 Halo 直接暴露到公网，绕过 HTTPS 与代理头。
-      - "127.0.0.1:8090:8090"
+      - "127.0.0.1:${HALO_PORT:-8090}:8090"
     environment:
       JVM_OPTS: ${JVM_OPTS:--Xmx512m -Xms256m}
     volumes:
@@ -100,4 +100,4 @@ networks:
 volumes:
   halodb_data:
     # 固定卷名：备份、迁移与 docker volume inspect 时都能直接认出
-    name: sg-blog-halodb-data
+    name: ${HALODB_VOLUME:-sg-blog-halodb-data}

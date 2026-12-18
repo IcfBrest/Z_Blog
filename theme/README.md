@@ -199,14 +199,16 @@ docker compose -f deploy/docker-compose.yml up -d halodb halo
 
 ### 如何改关于页与友链页
 
-成员卡与友链卡片的数据都在页面的 Markdown 正文里，模板只负责外壳：
+主导航保留首页、归档、分类、标签，自动跳过 Halo 主菜单中路径相同的重复入口。主题从前 50 个已发布的独立页面中查找关于和友链，主菜单中已有链接时不重复添加。页面较多时可直接在主菜单配置这两个链接。
 
 1. 在控制台新建两个独立页面，slug 分别为 `about` 与 `friends`（也可以用设置项 `member_page_slug` / `friends_page_slug` 改成别的 slug）。
-2. 打开 `/about` 时会渲染成员卡网格，内容取 `theme.config.basic.master_name`（默认「站长」）、`site.title` 与固定文案；想加更多成员，在正文里写条目即可，网格样式会把正文里的 `ul > li` 收成卡片。
-3. 打开 `/friends` 时渲染友链网格，正文里每行写一个 Markdown 链接（`- [站点名](https://example.com) —— 一句话描述`），CSS 会把它们变成卡片。
+2. `/about` 的成员卡显示 `theme.config.basic.master_name`（默认「站长」）和站点标题。成员卡与页脚会跟随顶栏切换 α／β。个人简介写在独立页面正文中。
+3. 在 `/friends` 正文用无序列表添加友链，每项以站点链接开头，后面可附简介。也支持每行一条纯文本格式的 `- [站点名](https://example.com) —— 一句话描述`。前端为 HTTP(S) 链接补上首字和域名，保留后台原文。
 4. 其它页面（slug 既不是 `about` 也不是 `friends`）只显示终端容器与正文，不会出现网格。
 
-CSS 是靠「页面根节点的类」区分这两页的：`page.html` 先把 `sg-friend-grid` 类挂在正文容器上，样式再对 `.sg-friend-grid li > a` 生效。所以**不要**把这几个类名写进 Markdown，否则样式会被叠加两次。
+### 文章阅读与归档
+
+文章正文包含至少两个非空二级或三级标题时，`src/js/reading.ts` 会生成可折叠的文章目录。已有标题锚点会保留，密码文章在解锁后才生成目录。归档当前页有多个年份时，标题旁会显示年份跳转链接。
 
 ## 评论（Artalk）
 

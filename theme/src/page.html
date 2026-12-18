@@ -17,27 +17,37 @@
     "
   >
     <header class="sg-article-header">
-      <p class="sg-hero__kicker">Record</p>
+      <p class="sg-hero__kicker" th:text="${isMember ? 'Lab Member' : (isFriends ? 'Friends' : 'Record')}">Record</p>
       <h1 class="sg-article-title" th:text="${singlePage.spec.title}"></h1>
     </header>
 
     <!-- 关于页：研究所成员卡（数据来自设置项与站点信息，不硬编码角色名） -->
     <ul class="sg-member-grid" th:if="${isMember}">
       <li class="sg-member">
+        <svg class="sg-member__seal" viewBox="0 0 144 144" aria-hidden="true" fill="none" stroke="currentColor">
+          <circle cx="72" cy="72" r="67" stroke-dasharray="1 6" stroke-width="5"/>
+          <circle cx="72" cy="72" r="58" opacity=".55"/>
+          <circle cx="72" cy="72" r="34" stroke-width="3"/>
+          <ellipse cx="72" cy="72" rx="61" ry="13" transform="rotate(-32 72 72)" stroke-width="3"/>
+          <path d="M19 72h13m80 0h13M72 19v13m0 80v13" stroke-width="2"/>
+          <path d="M47 66q4-15 18-18" stroke-linecap="round" stroke-width="3"/>
+          <circle cx="110" cy="39" r="5" fill="currentColor"/>
+          <circle cx="48" cy="109" r="3" fill="currentColor"/>
+        </svg>
         <p class="sg-member__badge">未来道具研究所</p>
         <p
           class="sg-member__name"
           th:text="${#strings.isEmpty(theme.config.basic.master_name) ? '站长' : theme.config.basic.master_name}"
         ></p>
-        <p class="sg-member__role">观测者 · 记录世界线变动</p>
-        <p class="sg-member__site" th:text="${site.title}"></p>
+        <p class="sg-member__role">观测者 · <span th:text="${site.title}"></span></p>
+        <span class="sg-member__line">世界线 <b data-worldline-label th:text="${worldline == 'alpha' ? 'α' : 'β'}"></b></span>
       </li>
     </ul>
 
-    <section class="sg-terminal" th:classappend="${isFriends} ? 'sg-terminal--friends' : ''">
-      <div class="sg-terminal__bar" aria-hidden="true">
+    <section class="sg-terminal" th:classappend="${isFriends ? 'sg-terminal--friends' : (isMember ? 'sg-terminal--about' : '')}">
+      <div class="sg-terminal__bar" aria-hidden="true" th:unless="${isFriends or isMember}">
         <span class="sg-terminal__led"></span>
-        <span class="sg-terminal__name" th:text="${isFriends} ? 'FRIENDS' : 'ARCHIVE'">ARCHIVE</span>
+        <span class="sg-terminal__name">ARCHIVE</span>
       </div>
       <div class="sg-terminal__body">
         <div th:classappend="${isFriends} ? 'sg-friend-grid' : ''">

@@ -33,7 +33,22 @@ jobs:
           cache-dependency-path: theme/pnpm-lock.yaml
       - name: 安装依赖
         run: pnpm install --frozen-lockfile
+      - name: 交互和 D-Mail 单元测试
+        run: |
+          node verify/unit-logic.mjs
+          node verify/unit-sealed.mjs
       - name: 构建主题
         run: pnpm build
       - name: 主题静态校验
         run: bash verify/check-theme.sh --all
+      - name: 记录候选包版本与校验值
+        working-directory: theme/dist
+        run: |
+          sha256sum ./*.zip > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          echo "$GITHUB_SHA" > commit.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: z-blog-sg-${{ github.sha }}
+          path: theme/dist/
+          if-no-files-found: error

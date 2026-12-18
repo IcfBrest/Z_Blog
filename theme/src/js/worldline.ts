@@ -27,13 +27,13 @@ function describe(current: Worldline): string {
 export function initWorldline(): void {
   const root = document.documentElement;
   const button = document.getElementById("sg-worldline-toggle");
-  const label = root.querySelector<HTMLElement>("[data-worldline-label]");
+  const labels = root.querySelectorAll<HTMLElement>("[data-worldline-label]");
 
   let current: Worldline = resolveWorldline(root.getAttribute("data-worldline"));
 
   const sync = (): void => {
     root.setAttribute("data-worldline", current);
-    if (label) label.textContent = WORLDLINE_LABELS[current];
+    labels.forEach((label) => { label.textContent = WORLDLINE_LABELS[current]; });
     if (button) {
       button.setAttribute("aria-label", describe(current));
       button.setAttribute("aria-pressed", current === "alpha" ? "true" : "false");

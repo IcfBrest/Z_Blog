@@ -1,6 +1,8 @@
 // D-Mail 解锁：口令经 PBKDF2 派生密钥，AES-GCM 解密正文。
 // 未解锁时页面里只有密文（服务端只下发载荷），明文在浏览器侧产生。
 
+import { addContents } from './reading';
+
 const STORAGE_KEY = 'sg-dmail';
 const te = new TextEncoder();
 const td = new TextDecoder();
@@ -41,6 +43,7 @@ function reveal(content: HTMLElement, html: string): void {
   content.innerHTML = html;
   content.removeAttribute('hidden');
   content.setAttribute('data-open', '1');
+  addContents(content);
 }
 
 export function initSealed(): void {
@@ -49,6 +52,7 @@ export function initSealed(): void {
   const content = document.querySelector<HTMLElement>('[data-sg-dmail-content]');
   const error = document.querySelector<HTMLElement>('[data-sg-dmail-error]');
   if (!payload || !form || !content) return;
+  const lock = form.closest<HTMLElement>('.sg-dmail--lock') ?? form;
 
   const storageKey = `${STORAGE_KEY}:${location.pathname}`;
 
@@ -56,7 +60,7 @@ export function initSealed(): void {
   const cached = sessionStorage.getItem(storageKey);
   if (cached) {
     reveal(content, cached);
-    form.hidden = true;
+    lock.hidden = true;
     return;
   }
 
@@ -71,7 +75,7 @@ export function initSealed(): void {
     try {
       const html = await openPayload(payload, passphrase);
       reveal(content, html);
-      form.hidden = true;
+      lock.hidden = true;
       try {
         sessionStorage.setItem(storageKey, html);
       } catch {

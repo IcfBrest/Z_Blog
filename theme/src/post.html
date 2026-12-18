@@ -6,7 +6,7 @@
 
   <article class="sg-article">
     <header class="sg-article-header">
-      <p class="sg-hero__kicker">D-Mail</p>
+      <a class="sg-archive-link" th:href="@{/archives}">← 文章归档</a>
       <h1 class="sg-article-title" th:text="${post.spec.title}"></h1>
       <!-- DR-2：D-Mail 发送记录元信息（发送时间 / 发信人 / 世界线） -->
       <include src="post-meta.html"></include>
@@ -20,10 +20,9 @@
       <div class="sg-terminal__bar" aria-hidden="true">
         <span class="sg-terminal__led"></span>
         <span class="sg-terminal__name">D-Mail</span>
-        <span
-          class="sg-terminal__stamp"
-          th:text="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
-        ></span>
+        <svg class="sg-terminal__stamp" width="74" height="18" viewBox="0 0 74 18" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M0 9h14l4-5 6 10 7-13 7 16 6-11 4 6 4-3h22"/>
+        </svg>
       </div>
       <div class="sg-terminal__body">
         <!--
@@ -48,21 +47,15 @@
       </li>
     </ul>
 
-    <nav class="sg-post-nav" th:with="cursor = ${postFinder.cursor(post.metadata.name)}">
-      <span>
-        <a
-          th:if="${cursor.hasPrevious()}"
-          th:href="@{${cursor.previous.status.permalink}}"
-          th:text="|← ${cursor.previous.spec.title}|"
-        ></a>
-      </span>
-      <span>
-        <a
-          th:if="${cursor.hasNext()}"
-          th:href="@{${cursor.next.status.permalink}}"
-          th:text="|${cursor.next.spec.title} →|"
-        ></a>
-      </span>
+    <nav class="sg-post-nav" aria-label="相邻文章" th:with="cursor = ${postFinder.cursor(post.metadata.name)}">
+      <a rel="prev" th:if="${cursor.hasPrevious()}" th:href="@{${cursor.previous.status.permalink}}">
+        <span>← 上一篇</span>
+        <strong th:text="${cursor.previous.spec.title}"></strong>
+      </a>
+      <a rel="next" th:if="${cursor.hasNext()}" th:href="@{${cursor.next.status.permalink}}">
+        <span>下一篇 →</span>
+        <strong th:text="${cursor.next.spec.title}"></strong>
+      </a>
     </nav>
   </article>
 

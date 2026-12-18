@@ -94,14 +94,18 @@
           </svg>
         </label>
 
-        <nav class="sg-nav" aria-label="主导航" th:with="menu = ${menuFinder.getPrimary()}">
+        <nav class="sg-nav" aria-label="主导航" th:with="
+          menu=${menuFinder.getPrimary()},
+          memberSlug=${#strings.isEmpty(theme.config.basic.member_page_slug) ? 'about' : theme.config.basic.member_page_slug},
+          friendsSlug=${#strings.isEmpty(theme.config.basic.friends_page_slug) ? 'friends' : theme.config.basic.friends_page_slug}">
           <ul class="sg-nav__list">
             <li><a th:href="@{/}" href="/">首页</a></li>
             <li><a th:href="@{/archives}" href="/archives">归档</a></li>
             <li><a th:href="@{/categories}" href="/categories">分类</a></li>
             <li><a th:href="@{/tags}" href="/tags">标签</a></li>
             <th:block th:if="${menu != null}">
-              <li th:each="item : ${menu.menuItems}">
+              <li th:each="item : ${menu.menuItems}"
+                  th:unless="${#lists.contains({'/', '/archives', '/categories', '/tags'}, item.status.href)}">
                 <a
                   th:href="@{${item.status.href}}"
                   th:text="${item.status.displayName}"
@@ -109,6 +113,10 @@
                 ></a>
               </li>
             </th:block>
+            <li th:each="entry : ${singlePageFinder.list(1, 50).items}"
+                th:if="${(entry.spec.slug == memberSlug or entry.spec.slug == friendsSlug) and (menu == null or !#lists.contains(menu.menuItems.![status.href], entry.status.permalink))}">
+              <a th:href="@{${entry.status.permalink}}" th:text="${entry.spec.title}"></a>
+            </li>
           </ul>
         </nav>
 
@@ -165,23 +173,23 @@
 
     <footer class="sg-footer">
       <div class="sg-container">
+        <div class="sg-footer__top">
+          <p class="sg-footer__identity">
+            <span th:text="${site.title}">世界线观测站</span>
+            <span class="sg-footer__line">当前世界线 <b data-worldline-label th:text="${worldline == 'alpha' ? 'α' : 'β'}">β</b></span>
+          </p>
+          <p class="sg-footer__feeds">
+            <a class="sg-footer__feed" href="/rss.xml" rel="alternate" type="application/rss+xml">RSS 订阅</a>
+            <a class="sg-footer__feed" href="/sitemap.xml">站点地图</a>
+            <a class="sg-footer__feed" href="#main">回到顶部 ↑</a>
+          </p>
+        </div>
         <p class="sg-footer__declare">非官方粉丝作品（fan homage），Steins;Gate © MAGES./Nitroplus</p>
         <p
           class="sg-footer__meta"
           th:if="${theme.config.basic.custom_footer}"
           th:text="${theme.config.basic.custom_footer}"
         ></p>
-        <p class="sg-footer__meta">
-          <span th:text="${site.title}">世界线观测站</span>
-          <span> · 世界线收束于此</span>
-        </p>
-        <!-- 订阅入口：两个地址都是 Halo 内置插件出的稳定路径，不需要额外配置 -->
-        <p class="sg-footer__feeds">
-          <a class="sg-footer__feed" href="/rss.xml" rel="alternate" type="application/rss+xml">
-            RSS 订阅
-          </a>
-          <a class="sg-footer__feed" href="/sitemap.xml">站点地图</a>
-        </p>
         <halo:footer />
       </div>
     </footer>

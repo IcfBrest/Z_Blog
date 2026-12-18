@@ -69,4 +69,4 @@ services:
 volumes:
   umami_db_data:
     # 固定卷名，便于 docker volume inspect / 备份时认出
-    name: sg-blog-umami-data
+    name: ${UMAMI_DB_VOLUME:-sg-blog-umami-data}

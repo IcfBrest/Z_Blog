@@ -4,8 +4,15 @@
     <include src="meta.html" />
   </template>
 
-  <h1 class="sg-hero__title">归档</h1>
-  <p class="sg-hero__desc">按世界线收束的顺序，回看每一条观测记录。</p>
+  <header class="sg-archive-head">
+    <div>
+      <p class="sg-hero__kicker">Timeline</p>
+      <h1 class="sg-hero__title">文章归档</h1>
+    </div>
+    <nav class="sg-years" aria-label="跳转到年份" th:if="${#lists.size(archives.items) gt 1}">
+      <a th:each="year : ${archives.items}" th:href="|#year-${year.year}|" th:text="${year.year}"></a>
+    </nav>
+  </header>
 
   <p class="sg-hero__desc" th:if="${#lists.isEmpty(archives.items)}">还没有任何观测记录。</p>
 
@@ -15,15 +22,19 @@
     避免给每一项画边框导致折线在分页与月份切换处断开。
   -->
   <ol class="sg-timeline" th:unless="${#lists.isEmpty(archives.items)}">
-    <li class="sg-timeline__year" th:each="archive : ${archives.items}">
-      <p class="sg-timeline__year-label" th:text="${archive.year}"></p>
+    <li class="sg-timeline__year" th:each="archive : ${archives.items}" th:id="|year-${archive.year}|">
+      <h2 class="sg-timeline__year-label" th:text="${archive.year}"></h2>
       <ol class="sg-timeline__months">
         <li class="sg-timeline__month" th:each="month : ${archive.months}">
-          <p class="sg-timeline__month-label" th:text="|${archive.year}-${month.month}|"></p>
+          <h3 class="sg-timeline__month-label" th:text="|${month.month} 月|"></h3>
           <ol class="sg-timeline__posts">
             <li th:each="post : ${month.posts}">
-              <time th:text="${#temporals.format(post.spec.publishTime, 'MM-dd')}"></time>
-              <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
+              <a th:href="@{${post.status.permalink}}">
+                <time th:datetime="${#temporals.format(post.spec.publishTime, 'yyyy-MM-dd')}"
+                      th:text="${#temporals.format(post.spec.publishTime, 'dd日')}"></time>
+                <span th:text="${post.spec.title}"></span>
+                <span aria-hidden="true">→</span>
+              </a>
             </li>
           </ol>
         </li>

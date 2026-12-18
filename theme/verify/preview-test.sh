@@ -7,7 +7,8 @@
 #   bash theme/verify/preview-test.sh --reset    # 验证前先重建实例（同名同版本改模板后必须这样跑）
 #   bash theme/verify/preview-test.sh --integrations # 追加外部集成断言（Artalk 评论后端 + 评论挂载点）
 #   bash theme/verify/preview-test.sh --seo     # 追加 SEO 元信息与 /rss.xml、/sitemap.xml 订阅出口断言
-#   bash theme/verify/preview-test.sh --plugins # 追加外部插件断言（下载并安装搜索/看板娘插件，需要网络）
+#   bash theme/verify/preview-test.sh --search  # 验证预置搜索插件及标题和正文索引
+#   bash theme/verify/preview-test.sh --plugins # 额外下载并安装 Live2D，仅手动选用
 #
 # 环境变量：BASE_URL / HALO_ADMIN_USER / HALO_ADMIN_PASS / HALO_ADMIN_EMAIL / HALO_SITE_TITLE / ARTALK_URL
 #
@@ -39,6 +40,7 @@ INTEGRATIONS=0
 SEO=0
 SEALED=0
 PLUGINS=0
+SEARCH=0
 ARTALK_URL="${ARTALK_URL:-http://127.0.0.1:23366}"
 
 usage() {
@@ -52,8 +54,9 @@ for arg in "$@"; do
     --reset) RESET=1 ;;
     --integrations) INTEGRATIONS=1 ;;
     --seo) SEO=1 ;;
-  --sealed) SEALED=1 ;;
-    --plugins) PLUGINS=1 ;;
+    --sealed) SEALED=1 ;;
+    --search) SEARCH=1 ;;
+    --plugins) PLUGINS=1; SEARCH=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "未知参数：$arg" >&2; usage >&2; exit 2 ;;
   esac
@@ -84,13 +87,8 @@ ok "Docker 守护进程可用"
 THEME_NAME="$(sed -n 's/^  name: *//p' "$THEME_ROOT/theme.yaml" 2>/dev/null | tr -d '\r' | head -1)"
 THEME_VERSION="$(sed -n 's/^  version: *//p' "$THEME_ROOT/theme.yaml" 2>/dev/null | tr -d '\r' | head -1)"
 ZIP="$THEME_ROOT/dist/${THEME_NAME}-${THEME_VERSION}.zip"
-if [ ! -f "$ZIP" ]; then
-  # 版本号对不上（例如忘了改 theme.yaml）时退回最新的 zip，避免误用旧版本包。
-  # 不能用 ls | head -1：它按字典序，1.0.0 会排在 1.1.0 前面。
-  ZIP="$(ls -t "$THEME_ROOT"/dist/*.zip 2>/dev/null | head -1 || true)"
-fi
-if [ -z "$ZIP" ]; then
-  echo "缺少主题包 $THEME_ROOT/dist/*.zip" >&2
+if [ ! -s "$ZIP" ]; then
+  echo "缺少对应版本的主题包 $ZIP" >&2
   echo "请先在 theme/ 下执行：pnpm install && pnpm build" >&2
   exit 3
 fi
@@ -486,6 +484,8 @@ has 'sg-scanline' "CRT 扫描线层"
 has 'sg-particles' "星空粒子层"
 has 'sg-glow' "鼠标辉光层"
 has 'id="sg-worldline-toggle"' "世界线切换控件"
+has 'sg-footer__line' "页脚显示当前世界线"
+has 'href="#main"' "可跳转至正文顶部"
 has 'id="sg-motion-toggle"' "简洁模式控件"
 has 'class="sg-divergence"' "Divergence Meter 挂载点"
 has '随机变动率' "辉光管随机按钮"
@@ -554,15 +554,15 @@ detail() {
 }
 
 detail 200 "/archives/tech-1" "文章详情：终端外壳 + D-Mail 发送记录 + 世界线名" \
-  'sg-terminal' 'sg-terminal__bar' 'sg-dmail' 'D-Mail 发送记录' '技术'
+  'sg-terminal' 'sg-terminal__bar' 'sg-dmail' 'D-Mail 发送记录' '技术' 'sg-archive-link' 'sg-post-nav'
 detail 200 "/archives" "归档：世界线时间轴含 2026 与 2025 年份节点" \
-  'sg-timeline' 'sg-timeline__year' 'sg-timeline__month' '2026' '2025'
+  'sg-timeline' 'sg-timeline__year' 'sg-timeline__month' 'id="year-2026"' 'id="year-2025"' 'href="#year-2025"'
 detail 200 "/categories" "分类总览：分支列表同时给出名称与篇数" \
   'sg-branch-list' 'sg-branch__count' '技术'
 detail 200 "/categories/tech" "分类页：世界线分支徽章" \
   'sg-branch' '世界线分支' '技术' 'data-post-results' '世界线观测笔记'
 detail 200 "/about" "关于页：研究所成员卡网格，且不套用友链外壳" \
-  'sg-member-grid' '未来道具研究所' '站长' '!class="sg-friend-grid"'
+  'sg-member-grid' 'sg-member__seal' 'sg-member__line' '未来道具研究所' '站长' '!class="sg-friend-grid"'
 detail 200 "/friends" "友链页：友链卡片网格，且不渲染成员卡" \
   'class="sg-friend-grid"' 'sg-terminal' '!sg-member-grid'
 detail "404" "/archives/__sg_preview_missing__" "错误页：CRT 错误终端" \
@@ -639,7 +639,7 @@ if [ "$SEO" -eq 1 ]; then
 fi
 
 # ── 5f/6 外部插件（搜索 / 看板娘）─────────────────────────
-if [ "$PLUGINS" -eq 1 ]; then
+if [ "$SEARCH" -eq 1 ]; then
   step "5f/6 外部插件（搜索 / 看板娘）"
 
   # 插件包不进仓库（体积 + 版本漂移），运行到此步才从上游 release 取，缓存后复用。
@@ -758,7 +758,7 @@ if [ "$PLUGINS" -eq 1 ]; then
   wait_url "/plugins/PluginSearchWidget/assets/static/search-widget.iife.js" "搜索插件脚本"
 
   # 看板娘不在预置列表里，需要现装现启
-  if fetch_jar LIlGG/plugin-live2d v2.2.0 plugin-live2d-2.2.0.jar; then
+  if [ "$PLUGINS" -eq 1 ] && fetch_jar LIlGG/plugin-live2d v2.2.0 plugin-live2d-2.2.0.jar; then
     install_plugin "$CACHE/plugin-live2d-2.2.0.jar" PluginLive2d
     enable_plugin PluginLive2d
     wait_plugin_enabled PluginLive2d

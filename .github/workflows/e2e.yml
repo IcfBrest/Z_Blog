@@ -11,6 +11,11 @@ on:
     # 每周一 02:00（UTC+8）：UTC 周日 18:00
     - cron: '0 18 * * 0'
   workflow_dispatch:
+    inputs:
+      live2d:
+        description: 额外验证延期的 Live2D 插件
+        type: boolean
+        default: false
 
 jobs:
   e2e:
@@ -46,7 +51,11 @@ jobs:
           grep -E '^(HALO_IMAGE|POSTGRES_IMAGE|HALO_EXTERNAL_URL)=' deploy/.env
 
       - name: 端到端（起站 → 初始化 → 登录 → 装主题 → 造数据 → 页面断言）
-        run: bash theme/verify/preview-test.sh --reset --integrations --seo --plugins --sealed --keep
+        run: bash theme/verify/preview-test.sh --integrations --seo --search --sealed --keep
+
+      - name: 可选 Live2D 插件检查
+        if: inputs.live2d
+        run: bash theme/verify/preview-test.sh --plugins --keep
 
       - name: 失败时导出容器日志
         if: failure()
