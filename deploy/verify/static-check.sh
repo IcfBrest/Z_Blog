@@ -262,7 +262,8 @@ check_artalk() {
     bad "Caddyfile 未指向 artalk:23366"
   fi
 
-  if [ -f deploy/backup/backup.sh ] && grep -q 'for d in halo2 artalk' deploy/backup/backup.sh; then
+  if [ -f deploy/backup/backup.sh ] && grep -q 'sqlite_snapshot' deploy/backup/backup.py \
+      && bash deploy/backup/backup.sh --dry-run | grep -q 'halo2 + artalk'; then
     ok "备份脚本打包 artalk 数据目录"
   else
     bad "备份脚本未覆盖 artalk 数据"

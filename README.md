@@ -19,7 +19,7 @@
 | **M3b** | D-Mail 密码解锁：正文在发送端加密，浏览器 WebCrypto 解密，服务端只下发密文 | ✅ **已完成** |
 | **M4a** | 评论与 SEO（Artalk 评论后端 + RINE 频道样式、OG/Twitter 元信息、页脚 RSS 与站点地图入口） | ✅ **已完成** |
 | **M4b** | 全文搜索与 `/` 快捷键、Live2D 插件适配、Umami 编排与脚本入口 | 搜索已接入，统计待联调，Live2D 延期 |
-| M5 | [正式上线计划与验收清单](docs/上线计划.md)（版本、恢复演练、生产联调、性能、内容与回退） | 已规划，待上线验收 |
+| M5 | [上线清单](docs/上线计划.md) · [v1.9.0 候选版本与恢复记录](docs/M5.1-M5.2.md) | M5.1、M5.2 已完成本地验收，生产接入待办 |
 
 上表记录各阶段的实现进度。生产验收以 M5 清单为准。
 
@@ -56,7 +56,7 @@
 │   ├── docker-compose.yml                   #   Halo + PostgreSQL + Artalk（本地与线上共用）
 │   ├── docker-compose.prod.yml              #   生产叠加层：Caddy 80/443
 │   ├── caddy/Caddyfile                      #   自动证书 + gzip + /artalk 前缀反代 + halo:8090
-│   ├── backup/backup.sh                     #   pg_dump + 附件/评论库打包 + 30 天保留 + COS 钩子
+│   ├── backup/                              #   PostgreSQL、附件、SQLite 快照、COS、告警和隔离还原
 │   ├── verify/static-check.sh               #   编排 / 变量 / 手册 / 换行符 / 评论 静态校验
 │   ├── verify/boot-test.sh                  #   真实起站 + 容器重建后数据留存验证
 │   ├── .env.example                         #   环境变量模板（真实 .env 不入库）
@@ -213,7 +213,7 @@ bash theme/verify/preview-test.sh --keep --integrations --seo --plugins --sealed
 
 ## 已知限制
 
-- **恢复演练尚未真实执行过一次**：转储导入验证被本机命令安全策略拦下，步骤已写入运维手册，待人工执行一次。
+- **异地恢复** 已完成本机模拟存储和隔离还原。上线前需配置私有 COS、Webhook 与调度，再用真实远端副本验收。详见[备份与恢复演练](deploy/README.md#备份与恢复演练)。
 - **`registry.fit2cloud.com` 拉取可能停滞**：Docker Hub 上的 `halohub/halo:2.27.0` 与其同源同摘要，可通过 `.env` 里的 `HALO_IMAGE` 切换。
 - **域名、服务器、ICP 备案与线上真实部署尚未开始**（属于 M0 的范围外事项）。
 - **主题的视觉表现未做浏览器自动化**：断点、吸顶、焦点环、对比度、以及 M2 的动效观感（扫描线、粒子、辉光、打字机、辉光管滚动）与 M3a 的页面形态（世界线横幅、CRT 终端、时间轴、成员/友链卡片）按 [theme/README.md](theme/README.md) 的走查清单人工确认。端到端脚本断言的是服务端响应结构与静态资源，抓不到 JS 改写后的 DOM。
@@ -223,7 +223,7 @@ bash theme/verify/preview-test.sh --keep --integrations --seo --plugins --sealed
 - **D-Mail 密码文章是「防随手翻看」而不是「防提取」**：解锁后明文在 DOM 与 `sessionStorage` 里，同源脚本可读；口令丢失无法恢复；`tools/seal.mjs` 只做加密，不做口令强度策略。
 - **密文文章的摘要必须手填**：Halo 从正文自动生成摘要，密文取不出可读文字，不填就是空摘要。
 - **端到端不模拟浏览器解密**：bash 里没有 WebCrypto，所以 `preview-test --sealed` 只证明「锁定页响应体里没有明文」，解密正确性由 `node theme/verify/unit-sealed.mjs` 覆盖。
-- **CI 分两层**：`.github/workflows/ci.yml` 每次推 `main` 跑静态校验与构建（约 17 秒）；`.github/workflows/e2e.yml` 每周一体检、也可手动 `gh workflow run e2e.yml`，在 ubuntu-latest 上真起站跑 `preview-test.sh`（实测 2m09s / 63 项断言）。端到端不挂 push，避免每次提交都等两分钟。
+- **CI 分两层**。推送 main 和 PR 时构建、单测、静态校验并保存候选包和校验值。每周一或手动运行 E2E，验证全新安装、全文搜索和隔离恢复。Live2D 仅在手动选择时安装。
 - **造的数据形态单一**：预览脚本只造 3 个分类、3 篇文章、2 个页面，且都是二级分类、无置顶、无子分类；更复杂的内容形态（多级分类、大量分页、草稿与私密文章）待后续补充。
 - **`og:url` 与 `canonical` 依赖站点地址**：模板里只有相对 permalink，拼绝对地址要读站点对外 URL；拿不到时这两个标签不会输出（宁缺不错）。在控制台配好站点地址或给 Halo 正确的 `--halo.external-url` 后自动出现。
 - **`/artalk` 前缀反代只在本地验过**：`caddy validate`/`caddy adapt` 确认规则正确（`handle_path` 会剥前缀），但没有在真实域名 + 证书下跑过，第一次线上部署需要确认评论接口可达。

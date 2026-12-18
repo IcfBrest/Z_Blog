@@ -5,4 +5,5 @@
 # 仓库在 Windows 上检出，若被转成 CRLF，脚本在 Linux 服务器上会以
 # "\r: command not found" 失败。
 *.sh text eol=lf
+*.cron text eol=lf
 Caddyfile text eol=lf

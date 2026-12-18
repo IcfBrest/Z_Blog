@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 备份、恢复与本机模拟告警
+        run: python -B deploy/backup/test_backup.py -v
       - name: 校验编排、环境变量、手册与换行符
         run: bash deploy/verify/static-check.sh --all
 

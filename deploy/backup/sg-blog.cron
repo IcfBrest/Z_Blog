@@ -1,0 +1,7 @@
+# Install as /etc/cron.d/sg-blog on the production host only (root:root, 0644).
+# Use the Python environment where cos-python-sdk-v5 was installed.
+SHELL=/bin/bash
+PATH=/srv/zql-blog/.venv/bin:/usr/local/bin:/usr/bin:/bin
+BACKUP_REQUIRE_COS=1
+30 3,15 * * * root cd /srv/zql-blog && flock -n /run/lock/sg-blog-backup.lock bash deploy/backup/backup.sh create >> /var/log/sg-blog-backup.log 2>&1
+10 * * * * root cd /srv/zql-blog && bash deploy/backup/backup.sh check --max-hours 20 >> /var/log/sg-blog-backup.log 2>&1

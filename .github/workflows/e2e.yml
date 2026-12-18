@@ -53,6 +53,14 @@ jobs:
       - name: 端到端（起站 → 初始化 → 登录 → 装主题 → 造数据 → 页面断言）
         run: bash theme/verify/preview-test.sh --integrations --seo --search --sealed --keep
 
+      - name: 从模拟存储下载并在独立空库中恢复
+        run: |
+          root="$RUNNER_TEMP/sg-restore"
+          sudo python3 -B deploy/backup/backup.py create --out "$root/source" --mirror "$root/mirror"
+          batch=$(sudo ls "$root/source")
+          sudo python3 -B deploy/backup/backup.py fetch --out "$root/download" --mirror "$root/mirror" --batch "$batch"
+          sudo python3 -B deploy/backup/restore.py "$root/download/$batch"
+
       - name: 可选 Live2D 插件检查
         if: inputs.live2d
         run: bash theme/verify/preview-test.sh --plugins --keep

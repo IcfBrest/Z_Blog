@@ -191,11 +191,12 @@ if [ "$setup_code" = "302" ] || [ "$setup_code" = "303" ]; then
 elif [ "$setup_code" = "200" ]; then
   csrf="$(csrf_of "$BODY")"
   [ -n "$csrf" ] || { bad "初始化页面未取到 _csrf"; fail_out; }
-  code="$(curl -s -b "$JAR" -c "$JAR" -o "$BODY" -w '%{http_code}' -X POST "$BASE_URL/system/setup" \
+  # 避免 Windows curl 通过命令行接收中文时使用系统代码页。
+  code="$(printf '%s' "$SITE_TITLE" | curl -sS -b "$JAR" -c "$JAR" -o "$BODY" -w '%{http_code}' -X POST "$BASE_URL/system/setup" \
     --data-urlencode "_csrf=$csrf" \
     --data-urlencode "language=zh-CN" \
     --data-urlencode "externalUrl=$BASE_URL" \
-    --data-urlencode "siteTitle=$SITE_TITLE" \
+    --data-urlencode "siteTitle@-" \
     --data-urlencode "username=$ADMIN_USER" \
     --data-urlencode "email=$ADMIN_EMAIL" \
     --data-urlencode "password=$ADMIN_PASS")"
@@ -479,6 +480,9 @@ has() {
 # 默认值来自 settings.yaml：worldline_default=beta、plain_mode_default 未开、
 # 辉光管初值 1.048596%。
 has 'data-worldline="beta"' "世界线默认 beta（服务端直出）"
+if [ "$setup_code" = "200" ] && [ "$SITE_TITLE" = "世界线观测站" ]; then
+  has "$SITE_TITLE" "初始化后的中文站点名称"
+fi
 has 'data-motion="on"' "简洁模式默认关闭（动效默认开）"
 has 'sg-scanline' "CRT 扫描线层"
 has 'sg-particles' "星空粒子层"

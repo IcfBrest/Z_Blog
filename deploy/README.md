@@ -172,7 +172,7 @@ docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.analytics.y
 
 内存预算：umami + umami-db 常驻约 300–400 MB，2C2G 机器上叠满评论 + 统计会偏紧。吃紧时可以把统计放另一台机器，只把主题设置里的「统计脚本地址」指过去 —— 主题不关心统计脚本部署在哪。
 
-备份：每日备份在 `umami-db` 运行时会额外产出 `umami-db-<时间戳>.sql.gz`；统计不是关键数据，恢复时可以选择不要。
+启用统计后配置 `BACKUP_UMAMI=1`。每批必须同时包含 `umami.dump`，恢复演练会将其导入独立的统计库。
 
 停用：
 
@@ -263,50 +263,49 @@ docker run --rm -e DOMAIN="${DOMAIN:-blog.example.com}" \
 
 ## 备份与恢复演练
 
-**备份内容**：一次运行同时产出数据库转储与附件压缩包，两者按同一时间戳配对，恢复时必须成对使用。
+从仓库根目录执行。需要 Docker Compose v2 和 Python 3.12+（含 sqlite3）。Windows 可以用 `python -B deploy/backup/backup.py` 代替 `bash deploy/backup/backup.sh`，后面的参数不变。运行账号需能访问 Docker 和站点数据。仅在信任的主机上执行，备份可能含账号信息、Halo 密钥和 Artalk 配置，限制目录权限，禁止公开分享。
+
+### 创建与核对
 
 ```bash
-bash deploy/backup/backup.sh --dry-run     # 先看会执行什么
-bash deploy/backup/backup.sh               # 真实备份
-bash deploy/backup/backup.sh --keep 7      # 临时改成保留 7 天
-bash deploy/backup/backup.sh --out /srv/halo-backup
+bash deploy/backup/backup.sh --dry-run
+bash deploy/backup/backup.sh create --no-upload
+# 用输出末尾的批次名替换下行示例
+batch=20261218T121731Z-4bd700f5
+bash deploy/backup/backup.sh verify --batch "$batch"
+bash deploy/backup/backup.sh check --no-upload --max-hours 20
 ```
 
-产物落在 `deploy/backup/out/`（已加入 `.gitignore`）：
+默认输出为 `deploy/backup/out/<UTC时间>-<随机值>/`，可用 `--out` 覆盖。每批包含以下文件。
 
-- `halo-db-<时间戳>.sql.gz` —— `pg_dump --clean --if-exists` 输出，可由 `psql` 直接重放
-- `halo-attachments-<时间戳>.tar.gz` —— `deploy/data/halo2` 整目录，含上传附件、插件与配置
+- `halo.dump` 与按需生成的 `umami.dump` 使用 PostgreSQL 自定义格式。创建时执行 `pg_restore --list`。检测到统计容器时自动纳入，正式启用统计后应在 `deploy/.env` 设置 `BACKUP_UMAMI=1`，统计库消失也会报错。
+- `site.tar.gz` 包括 Halo 主题、插件、附件、密钥，以及 Artalk 配置、上传文件和一致性快照。跳过日志、索引、历史备份和 SQLite 临时文件。评论库使用 [SQLite Online Backup](https://sqlite.org/backup.html) 后执行完整性检查。各组件独立快照，尽量避开发布或批量写入时段。
+- `manifest.json` 记录组件镜像、插件、记录数和 SHA-256。上传每个数据文件后下载核对，清单最后上传。`complete` 仅写在源目录，标识完成方式。上传失败时保留本地批次，修复原因后重跑创建。校验值用于发现损坏，恢复时只使用可信来源。
+- 默认仅清理本地超过 30 天且文件集合完整、标记完成的批次。可用 `--keep 7` 覆盖。旧版 SQL 文件、手工备份、下载目录和失败批次需要另行管理。
 
-**每日定时**（保留 30 天）：
+### 本机模拟异地恢复
 
 ```bash
-crontab -e
-# 追加：
-30 3 * * * cd /srv/zql-blog && bash deploy/backup/backup.sh >> deploy/backup/out/cron.log 2>&1
+root=deploy/backup/out/drill
+bash deploy/backup/backup.sh create --out "$root/source" --mirror "$root/mirror"
+# 从上一步输出取刚生成的批次名，更新 batch
+batch=20261218T121731Z-4bd700f5
+bash deploy/backup/backup.sh check --out "$root/source" --mirror "$root/mirror"
+bash deploy/backup/backup.sh fetch --out "$root/fetched" --mirror "$root/mirror" --batch "$batch"
+python3 -B deploy/backup/restore.py "$root/fetched/$batch"
 ```
 
-**上传到对象存储**：在 `.env` 中配置 `COS_UPLOAD_CMD`，备份脚本会把两份产物路径作为参数交给它，例如 `COS_UPLOAD_CMD=coscmd upload`。留空则只保留本地产物。
+`--mirror` 只使用指定的本地模拟目录，不连接 COS。已有同名下载时换一个空输出目录。首次演练前确认主机有足够的磁盘与内存。恢复程序只创建新环境，随机分配项目名、数据库卷、回环端口和目录，使用内部网络。顺序为校验、解包、启动空库、等候就绪、事务导入、比对记录、启动 Halo 与 Artalk、检查首页、归档、登录页和评论接口。结束后清理本次临时服务、卷和解包目录，在 `deploy/backup/out/sg-drill-*/result.json` 保留成功记录。若演练被强行中止，按日志里的唯一项目名核对遗留资源，不要在原站执行清卷命令。
 
-**恢复演练**（建议每季度做一次，不要等到真出事）：
+实际灾难恢复须先在新主机准备相同版本与独立的配置、密码和密钥，验证下载批次。备份不含 `deploy/.env`、Caddy 证书或外部对象存储中的附件。先在空目录还原站点数据，单独启动数据库服务并等待健康，再对每个空库使用 `pg_restore --exit-on-error --single-transaction --no-owner --no-acl` 导入对应 dump，最后启动应用。参考 [restore.py](backup/restore.py) 的导入顺序。核对登录、文章、图片、插件、评论和统计后再切换访问地址。旧格式 `.sql.gz` 仍需解压后交给空库的 `psql`，不可混用。
 
-```bash
-# 1. 停站，避免恢复过程中有写入
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env down
+### 正式接入与调度
 
-# 2. 还原数据库（转储自带 DROP/CREATE，可重复执行）
-gunzip -c deploy/backup/out/halo-db-<时间戳>.sql.gz | \
-  docker compose -f deploy/docker-compose.yml --env-file deploy/.env \
-  exec -T halodb psql -U halo -d halo
-
-# 3. 还原附件（归档内顶层就是 halo2/）
-tar -xzf deploy/backup/out/halo-attachments-<时间戳>.tar.gz -C deploy/data
-
-# 4. 起站并确认文章、图片、插件都在
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d
-curl -f http://localhost:8090/actuator/health/readiness
-```
-
-演练时优先在一台临时机器上还原，确认无误再动线上。
+1. 在私有 COS 桶配置专属前缀、服务端加密和 30 天生命周期。使用受限身份并确保支持上传、分片上传及回读。脚本不调用远端删除。参见 [腾讯云 COS Python SDK](https://cloud.tencent.com/document/product/436/12269)。
+2. 用 Python 3.12+ 建立 `.venv`，在其中安装 `cos-python-sdk-v5`。仅在真实备份进程注入 `COS_BUCKET`、`COS_REGION`、`COS_PREFIX`、`COS_SECRET_ID`、`COS_SECRET_KEY`、可选的 `COS_TOKEN` 和 `BACKUP_WEBHOOK`。也支持 `deploy/.env` 中的单行字面值，进程环境优先。旧版 `COS_UPLOAD_CMD` 需要移除。
+3. 正式运行设置 `BACKUP_REQUIRE_COS=1`。先手动执行 `create`，用 `fetch --batch "$batch" --out /独立下载目录` 从真实桶回读并演练。生产命令不带 `--mirror` 或 `--no-upload`。模拟或本地完成记录不能充当 COS 成功记录。
+4. [sg-blog.cron](backup/sg-blog.cron) 是 Linux 模板。按实际路径调整后由运维账号安装为 `/etc/cron.d/sg-blog`，属主 root、权限 0644。每天 03:30 和 15:30 运行，每小时检查最近一次完整备份，超过 20 小时通知，以便在 24 小时目标前重试。确保机器时区正确，路径由可信管理员控制，具备 flock，并为日志配置轮转。整个主机或 cron 停摆时，需要另设外部心跳监测。
+5. 失败时向 HTTPS Webhook 发送 `{"text":"…"}`，只含操作与异常类型。通知失败仍返回非零。每次启用或变更接收地址后应模拟一次失败并确认收到。执行 `python3 -B deploy/backup/test_backup.py -v` 可用回环接收器测试上传失败、漏跑、损坏、保留期、统计与带评论的 WAL 快照。建议每季度从远端再演练一次并记录总耗时。
 
 ## 故障排查
 
