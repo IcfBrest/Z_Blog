@@ -667,7 +667,8 @@
     gap: 0.25rem;
   }
 
-  .sg-worldline a:nth-of-type(n + 4) {
+  /* 手机端允许所有分类换行，不让默认分类挤掉技术、生活或随想。 */
+  .sg-worldline__node + .sg-worldline__node::before {
     display: none;
   }
 

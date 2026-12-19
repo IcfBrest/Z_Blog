@@ -142,44 +142,29 @@ curl -s http://localhost:23366/api/v2/conf | head -c 200        # 探活（返�
 
 ## 访问统计（umami）
 
-统计是**可选叠加层**：`deploy/docker-compose.analytics.yml` 单独提供 `umami` 与 `umami-db`（PostgreSQL，命名卷 `sg-blog-umami-data`）。不启用时博客完全不受影响；启用时把两个编排文件一起交给 compose：
+统计为可选服务。已有本机 Halo 预览时，从仓库根目录只启动下列服务，保留开发挂载。首次使用前，在 `deploy/.env` 中给 `UMAMI_DB_PASSWORD`、`UMAMI_APP_SECRET`、`UMAMI_TWO_FACTOR_KEY` 各填一份独立随机值，可分别用 `openssl rand -hex 32` 生成。保管好密钥，保留卷时勿直接改库密码。
 
 ```bash
-docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.analytics.yml \
-  --env-file deploy/.env up -d
+docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.analytics.yml -f deploy/verify/analytics-edge.yml --env-file deploy/.env up -d --wait umami analytics-edge
 ```
 
-| 变量 | 默认值 | 说明 |
-| --- | --- | --- |
-| `UMAMI_IMAGE` | `ghcr.io/umami-software/umami:3.4.0` | 升级只改这里 |
-| `UMAMI_DB_IMAGE` | `postgres:15-alpine` | 统计库镜像 |
-| `UMAMI_DB_PASSWORD` | `change-me-please` | **必须改** |
-| `UMAMI_APP_SECRET` | `change-me-too` | 会话签名密钥，**必须改** |
-| `UMAMI_TWO_FACTOR_KEY` | `change-me-third` | 两步验证加密密钥，**必须改** |
-| `UMAMI_PORT` | `3000` | 只绑定回环，外网走 Caddy 的 `/umami` |
+1. 打开 [本机后台](http://localhost:3000/)。新建空库首次用 `admin` / `umami` 登录并立即改密，已有站点使用已设置的密码。在「设置 → 网站」为当前环境创建独立站点（本机域名 `localhost`），复制 Website ID。
+2. 在 Halo 主题「设置 → 集成」填入统计站点 ID，脚本地址保留 `/umami/script.js`。用 [本机反代入口](http://localhost:8091/) 检查同源采集。直连 8090 时默认走本机 3000，若调整 `UMAMI_PORT`，建议使用反代入口。
+3. 启用后在 `deploy/.env` 设 `BACKUP_UMAMI=1`。统计库使用 PostgreSQL 命名卷 `sg-blog-umami-data`，每个备份批次都应含 `umami.dump`。停用时先清空主题站点 ID 并刷新，确认无采集请求后再停止服务。保留统计库时继续对它备份。
 
-首次使用：
+**回归检查**　`python -B deploy/verify/analytics.py` 检查本机主题配置、健康探针、脚本和后台路径隔离。未配置 ID 时用 `--disabled`。
 
-1. 打开 `/umami`，默认账号 `admin` / `umami`，登录后**立刻改密码**。
-2. 「设置 → 网站」新建站点，域名填 `https://<你的域名>`，保存后复制 **Website ID**。
-3. Halo Console → 外观 → 主题 → 世界线观测站 → 设置 → 集成 → 填「统计站点 ID」，保存。
-4. 前台刷新；`curl -I https://<你的域名>/umami/script.js` 应返回 200。
+检查报表时，在 Git 忽略的 `deploy/.umami-local.json` 中配置 `username`、`password`、`websiteId` 三个字符串，仅限本机演练。先从不同主机名的测试页点击链接进入博客，分别切到 α 和 β。再用另一设备或不同浏览器访问另一页面，确保有两次独立会话。执行 `python -B deploy/verify/analytics.py --reports` 检查近 24 小时的报表，可传 `--since-ms` 限定本轮开始时间。无须将凭据写入主题。
 
-两个容易踩的点：
-
-- Caddy 里是 `handle /umami*` **不剥前缀**：umami 自己配了 `BASE_PATH=/umami`，它的资源路径本身就以 `/umami` 开头，剥掉反而 404（与 `/artalk` 的处理正好相反）。
-- 统计库和 Halo 一样必须用命名卷：Windows 绑定挂载下 PostgreSQL 的 initdb 会因 chmod 失败而无限重启。
-
-内存预算：umami + umami-db 常驻约 300–400 MB，2C2G 机器上叠满评论 + 统计会偏紧。吃紧时可以把统计放另一台机器，只把主题设置里的「统计脚本地址」指过去 —— 主题不关心统计脚本部署在哪。
-
-启用统计后配置 `BACKUP_UMAMI=1`。每批必须同时包含 `umami.dump`，恢复演练会将其导入独立的统计库。
-
-停用：
+**生产部署**　使用基础、生产和统计三个文件，不加载本地测试入口。先为生产生成独立密钥，按下文完成域名配置。
 
 ```bash
-docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.analytics.yml down
-# 连统计库一起删：docker volume rm sg-blog-umami-data
+docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml -f deploy/docker-compose.analytics.yml --env-file deploy/.env up -d --wait
 ```
+
+如 Caddy 已在运行，更新配置后执行同一编排下的 `exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile`。管理后台仅绑定回环端口，远程管理可用 `ssh -N -L 13000:127.0.0.1:3000 user@server` 后访问 `http://127.0.0.1:13000/`。生产使用独立站点 ID，按正式域名复验。
+
+Umami 3.4.0 官方镜像从根路径提供服务，[BASE_PATH](https://docs.umami.is/docs/environment-variables#base_path) 在构建时生效。Caddy 仅把 `/umami/script.js` 和 `/umami/api/send` 剥掉前缀后转发，其他统计路径返回 404。浏览器应看到脚本与采集返回成功，后台有对应页面、来源、设备和切换事件。统计故障时单独检查 `umami`、`umami-db`，可先清空站点 ID，保障阅读。
 
 ## 静态校验
 

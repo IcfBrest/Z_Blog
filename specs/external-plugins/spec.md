@@ -36,12 +36,17 @@
 
 ### Requirement: 统计脚本按站点 ID 输出
 
-主题 SHALL 仅在 `umami_website_id` 非空时输出统计脚本标签，脚本地址取自 `umami_script_url`（默认同源 `/umami/script.js`），并把站点 ID 写到 `data-website-id`；未配置时 SHALL 不产生任何统计请求。
+主题 SHALL 仅在 `umami_website_id` 去空白后非空时输出统计配置，脚本地址取自 `umami_script_url`（默认同源 `/umami/script.js`），并把站点 ID 写到 `data-website-id`。未配置时 SHALL 不产生任何统计请求。
 
 #### Scenario: 已配置站点 ID
 
 - **WHEN** 站长在主题设置里填入 website-id
-- **THEN** 每个页面输出一个带 `data-website-id` 的 defer 脚本标签，且不重复输出
+- **THEN** 每个页面只异步加载一次带 `data-website-id` 的脚本，排除页面查询串和锚点。直连本机 8090 时，默认地址映射到同主机 3000 端口的 `/script.js`
+
+#### Scenario: 用户主动切换世界线
+
+- **WHEN** 统计就绪后，读者切换到 α 或 β
+- **THEN** 对应发送一次 `worldline-alpha` 或 `worldline-beta` 事件，不添加其他自定义字段。初始化偏好和点击变动率不计为切换，采集失败不影响阅读或切换
 
 #### Scenario: 未配置站点 ID
 
@@ -55,11 +60,11 @@
 #### Scenario: 启用统计叠加层
 
 - **WHEN** 运维在基础编排之上叠加 analytics 编排并启动
-- **THEN** `umami` 与 `umami_db` 正常启动，`/umami/script.js` 可经反向代理取到
+- **THEN** `umami` 与 `umami-db` 正常启动，代理仅将 `/umami/script.js` 与 `/umami/api/send` 剥离前缀后转发，管理后台仅绑定回环地址
 
 #### Scenario: 不启用统计叠加层
 
-- **WHEN** 只启动基础编排
+- **WHEN** 只启动基础编排并留空站点 ID
 - **THEN** 站点其余功能不受影响，页面不产生统计请求
 
 ### Requirement: 插件安装必须经安装接口

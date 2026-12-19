@@ -22,12 +22,15 @@
 			reverse_proxy artalk:23366
 		}
 
-		# 统计后端：umami 自己配了 BASE_PATH=/umami，因此**不剥前缀**。
-		# 用 /umami* 一次覆盖 /umami 与 /umami/... 两种形态。
-		# 没启用统计叠加层时这里是 502，但主题只在配了 umami_website_id 时才输出
-		# 统计脚本，所以正常配置下不会有人请求到它。
-		handle /umami* {
+		# 官方镜像在根路径服务。只开放追踪脚本和事件采集，后台留在回环端口。
+		@tracker path /umami/script.js /umami/api/send
+		handle @tracker {
+			uri strip_prefix /umami
 			reverse_proxy umami:3000
+		}
+		@privateStats path /umami /umami/*
+		handle @privateStats {
+			respond 404
 		}
 
 		# 与 Halo 处于同一 compose 网络，直接使用服务名与容器内端口。

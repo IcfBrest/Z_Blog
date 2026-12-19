@@ -49,10 +49,6 @@
       <title th:text="${site.title}">世界线观测站</title>
     </slot>
 
-    <!--
-      统计脚本：只有设置里填了 website id 才输出，没启用统计的站点不会多一次 404
-      请求。脚本地址默认指向同源 /umami/（由 Caddy 反代到自托管 umami）。
-    -->
     <include src="analytics.html" />
 
     <!--

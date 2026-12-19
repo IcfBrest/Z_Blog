@@ -2,8 +2,8 @@
 // 未解锁时页面里只有密文（服务端只下发载荷），明文在浏览器侧产生。
 
 import { addContents } from './reading';
+import { mailSession } from './mail-session.mjs';
 
-const STORAGE_KEY = 'sg-dmail';
 const te = new TextEncoder();
 const td = new TextDecoder();
 
@@ -54,44 +54,40 @@ export function initSealed(): void {
   if (!payload || !form || !content) return;
   const lock = form.closest<HTMLElement>('.sg-dmail--lock') ?? form;
 
-  const storageKey = `${STORAGE_KEY}:${location.pathname}`;
-
-  // 会话内记忆：同标签页刷新直接还原，关闭标签页即失效
-  const cached = sessionStorage.getItem(storageKey);
-  if (cached) {
+  const session = mailSession(payload, location.pathname);
+  const cached = session.read();
+  if (cached !== null) {
     reveal(content, cached);
     lock.hidden = true;
     return;
   }
 
+  // 不给口令框设置 name，确保即使脚本加载失败也不会被表单提交。
+  const input = form.querySelector<HTMLInputElement>('#sg-dmail-pass');
+  const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if (!input || !submit) return;
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const input = form.querySelector<HTMLInputElement>('input[name="dmail-pass"]');
-    const passphrase = input?.value ?? '';
-    if (!passphrase) return;
-    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (submit) submit.disabled = true;
+    const passphrase = input.value;
+    if (!passphrase || submit.disabled) return;
+    submit.disabled = true;
+    input.value = '';
     if (error) error.hidden = true;
     try {
       const html = await openPayload(payload, passphrase);
       reveal(content, html);
       lock.hidden = true;
-      try {
-        sessionStorage.setItem(storageKey, html);
-      } catch {
-        /* 隐私模式下写不进去也不影响本次阅读 */
-      }
+      session.save(html);
     } catch {
       if (error) {
         error.hidden = false;
         error.textContent = '口令不正确，这封 D-Mail 无法解析。';
       }
-      if (input) {
-        input.value = '';
-        input.focus();
-      }
+      input.focus();
     } finally {
-      if (submit) submit.disabled = false;
+      submit.disabled = false;
     }
   });
+  input.disabled = false;
+  submit.disabled = false;
 }

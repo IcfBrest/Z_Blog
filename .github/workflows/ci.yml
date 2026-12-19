@@ -38,10 +38,11 @@ jobs:
           cache-dependency-path: theme/pnpm-lock.yaml
       - name: 安装依赖
         run: pnpm install --frozen-lockfile
-      - name: 交互和 D-Mail 单元测试
+      - name: 交互、D-Mail、对比度与统计单元测试
         run: |
           node verify/unit-logic.mjs
           node verify/unit-sealed.mjs
+          node --test verify/unit-analytics.mjs verify/unit-session.mjs verify/unit-contrast.mjs
       - name: 构建主题
         run: pnpm build
       - name: 主题静态校验

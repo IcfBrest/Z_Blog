@@ -533,8 +533,10 @@ step "5c/6 页面级结构"
 detail() {
   local expected="$1" path="$2" label="$3"
   shift 3
-  local code problems="" needle
-  code="$(curl -s -H 'Accept: text/html,application/xhtml+xml' -o "$BODY" -w '%{http_code}' "$BASE_URL$path")"
+  local code problems="" needle accept='text/html,application/xhtml+xml'
+  # Halo 会对仅接受 HTML 的订阅请求返回 404。
+  case "$path" in *.xml) accept='application/rss+xml, application/xml, text/xml, */*;q=0.1' ;; esac
+  code="$(curl -s -H "Accept: $accept" -o "$BODY" -w '%{http_code}' "$BASE_URL$path")"
   case " $expected " in
     *" $code "*) ;;
     *) problems="$problems HTTP=$code（期望 $expected）" ;;
@@ -687,12 +689,12 @@ if [ "$SEARCH" -eq 1 ]; then
     esac
   }
 
-  # 启停不是 /start 或 /stop，而是 PUT plugins/{name}/plugin-state，body 是 Plugin 的部分对象：{"spec":{"enabled":bool}}
+  # Halo 2.27 的状态接口接收顶层 enable。传 spec.enabled 可能返回 200 但实际停用插件。
   enable_plugin() {
     local name="$1" code
     code="$(curl -s -o /dev/null -w '%{http_code}' -b "$JAR" -c "$JAR" \
       -X PUT -H "X-XSRF-TOKEN: $xsrf" -H 'Accept: application/json' \
-      -H 'Content-Type: application/json' --data-binary '{"spec":{"enabled":true}}' \
+      -H 'Content-Type: application/json' --data-binary '{"enable":true}' \
       "$BASE_URL/apis/api.console.halo.run/v1alpha1/plugins/$name/plugin-state")"
     case "$code" in
       200|202|204) ok "请求启用插件 $name（HTTP $code）" ;;
@@ -705,21 +707,15 @@ if [ "$SEARCH" -eq 1 ]; then
   wait_plugin_enabled() {
     local name="$1" i=0 body
     while [ "$i" -lt 30 ]; do
-      body="$(curl -s -b "$JAR" "$BASE_URL/apis/api.console.halo.run/v1alpha1/plugins/$name")"
-      if printf '%s' "$body" | grep -q '"enabled":true'; then
-        ok "插件 $name 已启用"
+      body="$(curl -s -b "$JAR" "$BASE_URL/apis/plugin.halo.run/v1alpha1/plugins/$name")"
+      if grep -Eq '"phase"[[:space:]]*:[[:space:]]*"STARTED"' <<< "$body"; then
+        ok "插件 $name 已启动"
         return 0
       fi
       i=$((i + 1))
       sleep 2
     done
-    # 实测：Halo 2.27 把插件名写进 /root/.halo2/plugins/disabled.txt 之后，
-    # PUT plugin-state 返回 200 却不会把它从该文件里移除，reconciler 于是反复
-    # Disabled。这不是主题能修的问题，因此这里降级为提示 + 手工步骤，不判失败
-    # （任务 2.1 已允许「探针失败时跳过该步并打印手工步骤」）。
-    note "插件 $name 未在 60s 内变为启用状态（Halo 把插件记在 plugins/disabled.txt）"
-    printf '     手工启用：控制台 → 插件 → 找到「live2d 看板娘」→ 点启用；\n' >&2
-    printf '     或在实例上删除 plugins/disabled.txt 中对应行后重启 Halo。\n' >&2
+    bad "插件 $name 未在 60s 内启动，请检查控制台插件状态及日志"
     return 1
   }
 
@@ -759,6 +755,7 @@ if [ "$SEARCH" -eq 1 ]; then
   # 搜索插件随 Halo 镜像预置且默认启用。用它的公开搜索接口验证已发布文章的索引。
   # 刻意不去动它的启停状态：对已启用的插件重复 PUT plugin-state 会让它进入重启，
   # 期间模板拿不到插件，断言会随机变红。
+  wait_plugin_enabled PluginSearchWidget
   wait_url "/plugins/PluginSearchWidget/assets/static/search-widget.iife.js" "搜索插件脚本"
 
   # 看板娘不在预置列表里，需要现装现启
@@ -788,6 +785,19 @@ if [ "$SEARCH" -eq 1 ]; then
   }
   check_search_hit '世界线' tech-1 '标题'
   check_search_hit '探针正文' life-1 '正文'
+  # 搜索接口会原样回显 keyword，只检查结果总数，避免把查询词误当成命中。
+  check_search_empty() {
+    local keyword="$1" label="$2"
+    if printf '{"keyword":"%s","limit":20}' "$keyword" \
+      | curl -fsS --max-time 10 -o "$TMP/search.json" -H 'Content-Type: application/json' --data-binary @- \
+        "$BASE_URL/apis/api.halo.run/v1alpha1/indices/-/search" \
+      && grep -Eq '"total"[[:space:]]*:[[:space:]]*0[[:space:]]*[,}]' "$TMP/search.json"; then
+      ok "$label"
+    else
+      bad "$label"
+    fi
+  }
+  check_search_empty 'SGmissingNoResult821946' '无匹配词返回零条记录'
 fi
 
 # ── 清理 ─────────────────────────────────────────────────
@@ -829,7 +839,16 @@ JSON
     i=$((i + 1)); sleep 2
   done
   # 反向断言：明文 canary 绝不能出现在响应体里（这是整块的核心保证）
-  detail 200 "/archives/sealed-1" "密文文章锁定页不含明文" "!$CANARY"
+  detail 200 "/archives/sealed-1" "锁定页和分享标签不含明文" 'data-dmail-sealed' 'data-sg-dmail-form' 'og:description' "!$CANARY"
+  detail 200 "/" "首页文章摘要不含明文" "!$CANARY"
+  detail 200 "/archives" "归档不含明文" "!$CANARY"
+  if [ "$SEO" -eq 1 ]; then
+    detail 200 "/rss.xml" "RSS 不含受保护正文" '<rss' "!$CANARY"
+  fi
+  if [ "$SEARCH" -eq 1 ]; then
+    check_search_hit '已加密的 D-Mail' sealed-1 '密文标题'
+    check_search_empty "$CANARY" '受保护正文未进入公开搜索索引'
+  fi
 fi
 step "6/6 清理"
 

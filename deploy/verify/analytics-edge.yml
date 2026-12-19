@@ -1,0 +1,13 @@
+# 本地验证复用生产 Caddyfile，独立端口不改变 8090 的开发入口。
+services:
+  analytics-edge:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ":80"
+    ports:
+      - "127.0.0.1:${ANALYTICS_EDGE_PORT:-8091}:80"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks:
+      - halo_network

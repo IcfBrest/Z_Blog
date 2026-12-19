@@ -82,7 +82,7 @@ spec:
           label: 统计脚本地址
           value: "/umami/script.js"
           placeholder: "/umami/script.js"
-          help: "指向自托管 umami 的追踪脚本。留空则用同源 /umami/script.js（由 Caddy 反代）。"
+          help: "默认由 Caddy 同源转发。直接访问本机 8090 时自动使用 3000 端口。自定义地址请填写完整的脚本 URL。"
         - $formkit: text
           name: umami_website_id
           label: 统计站点 ID

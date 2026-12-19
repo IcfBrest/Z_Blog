@@ -195,7 +195,7 @@ docker compose -f deploy/docker-compose.yml up -d halodb halo
 | 独立页面 | `src/page.html` | `.sg-terminal` + 可选 `.sg-member-grid` / `.sg-friend-grid` | `singlePage.spec.slug` + 两个 slug 设置项 |
 | 错误页 | `src/error/error.html` | `.sg-error.sg-terminal` 终端外壳 | `error.status` / `error.title` / `error.detail` |
 
-横幅的节点上限是 5（模板里 `stat.index < 5`），窄屏（≤480px）再用 CSS 的 `:nth-of-type(n + 4)` 只留前三个，所以**上限与窄屏收敛是两处代码**，改一处不生效。
+横幅按 Halo 的分类顺序展示前 5 个顶级分类。窄屏保留全部已展示节点并换行。若顶级分类超过 5 个，将技术、生活和随想排在前 5 位。
 
 ### 如何改关于页与友链页
 
@@ -307,32 +307,16 @@ docker compose -f deploy/docker-compose.yml up -d halodb halo
 
 ## 访问统计（umami）
 
-`src/partials/analytics.html` 被骨架 include 到每个页面的 `<head>`，但它**默认什么都不输出**：只有设置里填了站点 ID，才会插入追踪脚本。
+在 Halo 控制台「外观 → 世界线观测站 → 设置 → 集成」配置。先按[部署说明](../deploy/README.md#访问统计umami)创建站点。
 
-| 设置项 | 默认值 | 说明 |
-|---|---|---|
-| 统计脚本地址 | `/umami/script.js` | 自托管 umami 的追踪脚本，同源路径由 Caddy 反代 |
-| 统计站点 ID | 空 | 在 umami 后台「设置 → 网站」新建站点后得到；留空 = 不统计 |
+| 字段 | 默认值 | 用法 |
+| --- | --- | --- |
+| 统计脚本地址 | `/umami/script.js` | Caddy 同源代理。直连本机 8090 时自动使用同主机的 3000 端口。其他端口需填写完整脚本 URL |
+| 统计站点 ID | 空 | 填入对应环境的 Website ID 启用。清空并刷新即关闭 |
 
-两条刻意的设计：
+主题按需异步加载一次追踪脚本，采集地址跟随脚本所在目录。访问 URL 排除查询串和片段。脚本加载后，用户主动切换才记录 `worldline-alpha` 或 `worldline-beta`，不附带自定义参数。刷新页面、初始化偏好和点击变动率不会计为切换。事件数代表切换到该主题的次数，不能推算独立用户的偏好比例。
 
-- **不输出空 id 的脚本**：umami 拿到空 `data-website-id` 会照常上报，等于往后台写脏数据；而且没启用统计的站点会平白多一次 `/umami/script.js` 的 404。
-- **标签带 `defer`**：统计不该和正文抢首屏；脚本地址也不写死绝对 URL，换域名或换子路径只改设置。
-
-启用步骤（需要 `deploy/docker-compose.analytics.yml` 叠加层，见 `deploy/README.md` 的「访问统计（umami）」）：
-
-1. 叠加上层启动 umami：`docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.analytics.yml --env-file deploy/.env up -d`
-2. 打开 `/umami`，首次登录用默认账号 `admin` / `umami`，**先改密码**
-3. 「设置 → 网站」新建站点，域名填你的站点域名，复制得到的 Website ID
-4. 控制台「外观 → 世界线观测站 → 设置 → 集成」把 Website ID 填进「统计站点 ID」，保存后刷新前台
-
-排查：
-
-| 现象 | 原因 | 处理 |
-|---|---|---|
-| 页面里没有统计脚本 | 「统计站点 ID」为空 | 填 ID 并保存；空值是设计上的关闭开关 |
-| 脚本 404 / 502 | 没启统计叠加层，或 Caddy 没反代 `/umami` | `docker compose ... -f deploy/docker-compose.analytics.yml up -d`；`curl -I 站点/umami/script.js` |
-| 后台没有实时访客 | 脚本被浏览器扩展拦了（广告拦截器常拦 analytics） | 换无痕窗口或加白名单再验 |
+用浏览器网络面板核对脚本和 `api/send`。若出现 502，检查统计容器健康状态。若脚本正常但没有报表，检查站点 ID、时间范围与浏览器拦截设置。统计加载或上报失败时阅读和世界线切换仍可用。
 
 ## 本地预览验证
 
@@ -399,7 +383,7 @@ bash theme/verify/preview-test.sh --keep --integrations --seo  # 连评论后端
 | Divergence Meter | 首页首屏 | α 初值 0.571024%，范围 0%–1%。β 初值 1.048596%，范围 1%–2%。点数字或「随机变动率」时，在当前区间重新随机，连续两次结果不同。简洁模式直接显示结果 |
 | 系统减少动效 | 系统开「减少动态效果」后首次访问（先清 `localStorage` 的 `sg-motion`） | 动效默认关闭，但手动点「开」仍然生效 |
 | 星空与鼠标辉光 | 桌面端移动鼠标 | 星点缓慢上移，指针附近有微弱辉光；触屏与窄屏不应出现 |
-| 分类筛选 | 首页「最新文章」旁 | 高亮当前选择，最多显示 5 个分类，窄屏显示前 3 个。点分类或筛选结果的翻页链接时，文章原地更新。点「全部」恢复原列表和分页 |
+| 分类筛选 | 首页「最新文章」旁 | 高亮当前选择，最多显示 5 个分类，窄屏自动换行。点分类或筛选结果的翻页链接时，文章原地更新。点「全部」恢复原列表和分页 |
 | 评论区 | 打开任一文章页 | 正文下方出现「RINE 频道」区块与评论表单；样式跟随世界线主色，暗色底不突兀 |
 | 订阅入口 | 页脚 | 有「RSS 订阅」与「站点地图」两个链接，点开分别返回 XML |
 | SEO 元信息 | 查看页面源码 `<head>` | 有 `og:title`、`og:description`、`twitter:card`；站点地址配好后还会出现 `og:url` 与 `<link rel="canonical">` |
@@ -446,7 +430,7 @@ node tools/seal.mjs --check 密文.html --pass '你的口令'
 - 密文块属性：`data-salt`（16 字节 base64）、`data-iv`（12 字节 base64）、`data-iter`（PBKDF2 迭代次数，默认 200000）。
 - 密钥：PBKDF2-SHA256(口令, 盐, 迭代) → AES-256-GCM。GCM 自带完整性校验，**密文被改动一个字节就解不开**。
 - `post.html` 用 `#strings.contains(post.content.content, 'data-dmail-sealed')` 分流：命中则只输出密文载荷 + 表单，**明文根本不在响应体里**；否则照常 `th:utext` 全文。
-- 解锁成功后明文写进 `sessionStorage`（键 `sg-dmail:<路径>`），刷新不用重输，关标签页失效。
+- 解锁后在 `sessionStorage` 中按路径记忆本次解锁的载荷和正文，不存口令。刷新时仅复用完全一致的载荷，更新密文或更换口令后需要重新解锁。存储不可用时仅当前页面有效。
 
 ### 威胁模型（别高估它）
 

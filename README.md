@@ -18,8 +18,8 @@
 | **M3a** | 页面铺开（首页世界线横幅、文章详情 CRT 终端 + D-Mail 元信息、归档时间轴、分类分支徽章、关于页成员卡、友链卡片、404 终端） | ✅ **已完成** |
 | **M3b** | D-Mail 密码解锁：正文在发送端加密，浏览器 WebCrypto 解密，服务端只下发密文 | ✅ **已完成** |
 | **M4a** | 评论与 SEO（Artalk 评论后端 + RINE 频道样式、OG/Twitter 元信息、页脚 RSS 与站点地图入口） | ✅ **已完成** |
-| **M4b** | 全文搜索与 `/` 快捷键、Live2D 插件适配、Umami 编排与脚本入口 | 搜索已接入，统计待联调，Live2D 延期 |
-| M5 | [上线清单](docs/上线计划.md) · [v1.9.0 候选版本与恢复记录](docs/M5.1-M5.2.md) | M5.1、M5.2 已完成本地验收，生产接入待办 |
+| **M4b** | 全文搜索与 `/` 快捷键、Live2D 插件适配、Umami 统计 | 搜索和统计已接入，Live2D 延期 |
+| M5 | [上线清单](docs/上线计划.md) · [版本与恢复](docs/M5.1-M5.2.md) · [统计联调](docs/M5.4.md) · [核心流程](docs/M5.5.md) | M5.1、M5.2、M5.4、M5.5 已完成本地验收，生产接入待办 |
 
 上表记录各阶段的实现进度。生产验收以 M5 清单为准。
 
@@ -42,7 +42,7 @@
 | 评论 | **Artalk 2.10.0** | Go 后端 + SQLite，免独立数据库；前端做成 RINE 聊天界面样式 |
 | 搜索 | Halo `plugin-search-widget` | 插件提供搜索，主题提供入口和快捷键 |
 | 看板娘（延期） | LIlGG/plugin-live2d | 后续单独确认模型来源与许可 |
-| 统计（待联调） | Umami 自托管 | 需要验证正式地址下的脚本、采集接口与后台报表 |
+| 访问统计 | Umami 3.4.0 自托管 | 页面、访客、来源、设备与世界线切换，见[部署说明](deploy/README.md#访问统计umami) |
 
 ## 目录结构
 
@@ -127,7 +127,7 @@ docker compose -f deploy/docker-compose.yml down           # 停止（数据保�
 装上 Steins;Gate 主题：
 
 ```bash
-# 1. 构建主题包（产出 theme/dist/z-blog-sg-1.9.0.zip）
+# 1. 构建主题包（产出 theme/dist/z-blog-sg-1.9.2.zip）
 (cd theme && pnpm install && pnpm build)
 
 # 2. 一条命令完成 起站 → 初始化 → 安装 → 激活 → 路由与组件断言，并保留站点
@@ -217,8 +217,8 @@ bash theme/verify/preview-test.sh --keep --integrations --seo --plugins --sealed
 - **`registry.fit2cloud.com` 拉取可能停滞**：Docker Hub 上的 `halohub/halo:2.27.0` 与其同源同摘要，可通过 `.env` 里的 `HALO_IMAGE` 切换。
 - **域名、服务器、ICP 备案与线上真实部署尚未开始**（属于 M0 的范围外事项）。
 - **主题的视觉表现未做浏览器自动化**：断点、吸顶、焦点环、对比度、以及 M2 的动效观感（扫描线、粒子、辉光、打字机、辉光管滚动）与 M3a 的页面形态（世界线横幅、CRT 终端、时间轴、成员/友链卡片）按 [theme/README.md](theme/README.md) 的走查清单人工确认。端到端脚本断言的是服务端响应结构与静态资源，抓不到 JS 改写后的 DOM。
-- **看板娘的启用未能自动化验证**：插件安装接口返回 200，但 Halo 2.27 会把被禁用的插件名写进 `plugins/disabled.txt`，`PUT plugins/{name}/plugin-state` 返回 200 也不会移除该记录，插件恒为 `DISABLED`。端到端脚本因此降级为「安装成功 + 打印手工启用步骤」；实际启用需在控制台点一次。
-- **umami 叠加层未做真实启动验证**：本机启动该叠加层被安全守卫拦下（命令文本含 `.env` 路径），只验证了静态渲染（`static-check.sh --analytics`）与主题侧脚本注入（`check-theme.sh --analytics`）。
+- **Live2D 单独延期**。M5.5 已用预置搜索插件验证 Halo 2.27 的启停字段 `enable` 与运行态 `STARTED`。看板娘仍须单独验证。
+- **Umami 已在本机联调**。正式环境需创建独立站点，在 HTTPS 下重新检查采集和报表。
 - **搜索依赖发行版自带插件**：全新实例的 `plugins/` 已预设 `PluginSearchWidget`，所以搜索开箱可用；若上游移除该预设，需要自行安装插件。
 - **D-Mail 密码文章是「防随手翻看」而不是「防提取」**：解锁后明文在 DOM 与 `sessionStorage` 里，同源脚本可读；口令丢失无法恢复；`tools/seal.mjs` 只做加密，不做口令强度策略。
 - **密文文章的摘要必须手填**：Halo 从正文自动生成摘要，密文取不出可读文字，不填就是空摘要。

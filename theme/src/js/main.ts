@@ -18,6 +18,7 @@ import { initComments } from "./comments";
 import { initSearch } from "./search";
 import { initSealed } from "./sealed";
 import { addContents, initFriends } from "./reading";
+import { initAnalytics } from "./analytics.mjs";
 
 function boot(): void {
   initMotion();
@@ -36,6 +37,7 @@ function boot(): void {
   initSealed();
   // 评论按需加载外部脚本，不阻塞首屏；失败时只降级，不影响正文
   void initComments();
+  initAnalytics();
 }
 
 if (document.readyState === "loading") {

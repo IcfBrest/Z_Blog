@@ -350,8 +350,10 @@ check_analytics() {
     fi
   done
 
-  if [ -f deploy/caddy/Caddyfile ] && grep -q 'handle /umami\*' deploy/caddy/Caddyfile; then
-    ok "Caddyfile 对 /umami 前缀不剥离地反代"
+  if grep -Fq '@tracker path /umami/script.js /umami/api/send' deploy/caddy/Caddyfile &&
+     grep -Fq 'uri strip_prefix /umami' deploy/caddy/Caddyfile &&
+     grep -Fq 'handle @privateStats' deploy/caddy/Caddyfile; then
+    ok "Caddyfile 只转发统计脚本与采集接口，并剥离 /umami 前缀"
   else
     bad "Caddyfile 缺少 /umami 路由"
   fi
@@ -360,6 +362,14 @@ check_analytics() {
   else
     bad "Caddyfile 未指向 umami:3000"
   fi
+  out="$(mktemp)"
+  if render_compose "$out" -f "$BASE" -f "$analytics" -f deploy/verify/analytics-edge.yml --env-file "$ENV_FILE" &&
+     grep -q '^  analytics-edge:' "$out" && grep -q 'published: "8091"' "$out"; then
+    ok "本机统计验证入口可与基础和统计编排合并"
+  else
+    bad "本机统计验证入口渲染失败"
+  fi
+  rm -f "$out"
 }
 
 check_docs() {

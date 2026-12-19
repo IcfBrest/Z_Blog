@@ -8,16 +8,16 @@
     <input
       class="sg-dmail__input"
       id="sg-dmail-pass"
-      name="dmail-pass"
       type="password"
+      disabled
       autocomplete="off"
       spellcheck="false"
       required
     />
-    <button class="sg-dmail__submit" type="submit">解析</button>
+    <button class="sg-dmail__submit" type="submit" disabled>解析</button>
   </form>
 
-  <p class="sg-dmail__error" data-sg-dmail-error hidden>口令不正确，这封 D-Mail 无法解析。</p>
+  <p class="sg-dmail__error" role="alert" data-sg-dmail-error hidden>口令不正确，这封 D-Mail 无法解析。</p>
 
   <noscript>
     <p class="sg-dmail__hint">这封 D-Mail 需要启用 JavaScript 才能解析。</p>

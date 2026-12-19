@@ -544,11 +544,11 @@ if [ "$DO_PAGES" -eq 1 ]; then
     bad "缺少终端容器内的局部扫描线规则（.sg-terminal__body::after）"
   fi
 
-  # 9) 窄屏横幅收敛（只保留前 3 个节点）
-  if grep -q 'nth-of-type' "$CSS_FILE"; then
-    ok "窄屏只保留前 3 个世界线节点（nth-of-type 规则存在）"
+  # 9) 窄屏横幅换行，不再按序号隐藏分类
+  if grep -Eq '\.sg-worldline\{[^}]*flex-wrap:wrap' "$CSS_FILE" && ! grep -q 'sg-worldline a:nth-of-type' "$CSS_FILE"; then
+    ok "窄屏分类可换行且未按序号隐藏"
   else
-    bad "缺少窄屏节点收敛规则（nth-of-type）"
+    bad "窄屏分类可能被截断"
   fi
 
   # 10) M3a 新增的三个设置项与默认值
@@ -828,12 +828,12 @@ if [ "$DO_ANALYTICS" -eq 1 ]; then
     bad "统计脚本地址没有指向同源 /umami/script.js 的默认值"
   fi
 
-  # 2) 统计脚本必须靠 website id 判空才输出：所有路由都带了条件，但没配 id 时不输出
+  # 2) 只有填写了站点 ID 才输出统计配置
   analytics_missing=""
   for t in $TEMPLATES; do
     f="$TPL/$t.html"
     [ -f "$f" ] || continue
-    # 构建后 include 已展开：条件表达式与 script 标签都应出现在产物里
+    # 构建后 include 已展开，检查各路由的条件和站点 ID
     grep -q 'umami_website_id' "$f" || analytics_missing="$analytics_missing $t:条件"
     grep -q 'data-website-id' "$f" || analytics_missing="$analytics_missing $t:脚本"
   done
@@ -843,11 +843,11 @@ if [ "$DO_ANALYTICS" -eq 1 ]; then
     bad "以下模板缺统计脚本：$analytics_missing"
   fi
 
-  # 3) 脚本标签必须是 defer，不能阻塞首屏渲染
-  if grep -q 'defer' "$ROOT/src/partials/analytics.html"; then
-    ok "统计脚本使用 defer 加载"
+  # 3) 动态加载，统计服务响应慢时不阻塞正文和主题初始化
+  if grep -q 'script.async = true' "$ROOT/src/js/analytics.mjs" && grep -q 'initAnalytics();' "$ROOT/src/js/main.ts"; then
+    ok "统计脚本异步加载"
   else
-    bad "统计脚本没有 defer，会阻塞首屏"
+    bad "缺少统计入口或异步加载"
   fi
 
   # 4) 不能把 umami 的绝对地址写死（否则换域名/子路径就要改模板）
@@ -882,7 +882,12 @@ if [ "$DO_SEALED" -eq 1 ]; then
   LOCK="$ROOT/src/partials/dmail-lock.html"
   if [ -f "$LOCK" ]; then
     ok "解锁表单片段存在"
-    for needle in 'data-sg-dmail-form' 'name="dmail-pass"' 'type="password"' '<noscript>' 'data-sg-dmail-content'; do
+    if grep -Eq '(^|[[:space:]])name=' "$LOCK"; then
+      bad "解锁表单不应提交口令字段"
+    else
+      ok "解锁表单无可提交的口令字段"
+    fi
+    for needle in 'data-sg-dmail-form' 'id="sg-dmail-pass"' 'type="password"' '<noscript>' 'data-sg-dmail-content'; do
       if grep -q -- "$needle" "$LOCK"; then ok "表单含 $needle"; else bad "表单缺少 $needle"; fi
     done
   else
