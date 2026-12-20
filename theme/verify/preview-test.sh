@@ -632,7 +632,14 @@ if [ "$SEO" -eq 1 ]; then
   detail 200 "/archives/tech-1" "文章页输出 OG 与 Twitter 卡片元信息" \
     'property="og:title"' 'property="og:description"' 'name="twitter:card"' 'content="article"'
   detail 200 "/" "首页输出站点级 SEO 元信息" \
-    'property="og:site_name"' 'name="description"' 'rel="alternate"'
+    'property="og:site_name"' 'name="description"' 'rel="alternate"' 'rel="canonical"' \
+    'property="og:url"' 'property="og:image"' 'name="twitter:image"' 'summary_large_image'
+  detail 200 "/archives?utm_source=preview" "归档使用独立分享标题且规范链接不含跟踪参数" \
+    'rel="canonical"' 'property="og:url"' 'content="归档"' '!/archives?utm_source=preview"'
+  detail 200 "/about" "独立页使用本站分享封面兜底" \
+    'property="og:image"' '/themes/z-blog-sg/assets/worldlines.png'
+  detail 404 "/__sg_missing_launch_page__" "404 页面不索引、不声明规范链接" \
+    'name="robots"' 'noindex' '!rel="canonical"'
 
   for path in /rss.xml /sitemap.xml; do
     code="$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL$path")"

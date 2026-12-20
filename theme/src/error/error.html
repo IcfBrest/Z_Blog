@@ -1,7 +1,11 @@
 <include src="layout.html">
   <template name="head">
     <title th:text="|${error.status} 未找到该世界线 - ${site.title}|">404</title>
-    <include src="meta.html" />
+    <meta name="robots" content="noindex,follow" />
+    <meta property="og:title" th:content="|${error.status} 未找到该世界线 - ${site.title}|" />
+    <meta property="og:description" content="此页面不可用，请返回首页或归档。" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" th:title="${site.title}" />
   </template>
 
   <!--

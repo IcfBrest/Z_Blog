@@ -1,31 +1,29 @@
-<!-- SEO / 社交分享元信息。10 个路由模板的 <head> 都 include 它。 -->
-<th:block
-  th:with="
-    sgIsPost=${post != null},
-    sgIsPage=${singlePage != null},
-    sgTitle=${sgIsPost ? post.spec.title : (sgIsPage ? singlePage.spec.title : site.title)},
-    sgDesc=${sgIsPost and post.status != null ? post.status.excerpt : (sgIsPage and singlePage.status != null ? singlePage.status.excerpt : site.subtitle)},
-    sgPermalink=${sgIsPost ? post.status.permalink : (sgIsPage ? singlePage.status.permalink : null)},
-    sgOrigin=${site.url},
-    sgSummary=${#strings.isEmpty(sgDesc) ? site.subtitle : sgDesc}"
->
+<!-- 路由传入标题、固定链接及可选页码。仅使用 Halo 配置的站点地址，不拼接 Host 或查询参数。 -->
+<th:block th:with="
+    sgBase=${site.url == null ? '' : #strings.toString(site.url)},
+    sgOrigin=${#strings.endsWith(sgBase, '/') ? #strings.substring(sgBase, 0, #strings.length(sgBase) - 1) : sgBase},
+    sgPaged=${sgPage != null and sgPage > 1},
+    sgLocation=${sgPaged ? ((sgPath == '/' ? '' : sgPath) + '/page/' + sgPage) : sgPath},
+    sgUrl=${#strings.isEmpty(sgOrigin) ? null : sgOrigin + sgLocation},
+    sgLabel=${sgPaged ? (sgTitle + ' · 第 ' + sgPage + ' 页') : sgTitle},
+    sgDefault=${#strings.isEmpty(site.seo?.description) ? site.subtitle : site.seo.description},
+    sgIntro=${#strings.isEmpty(sgDefault) ? '技术、生活与随想，记录世界线上的每一次相遇。' : sgDefault},
+    sgDesc=${post != null ? post.status.excerpt : (singlePage != null ? singlePage.status.excerpt : (category != null ? category.spec.description : null))},
+    sgSummary=${#strings.isEmpty(sgDesc) ? sgIntro : sgDesc},
+    sgCover=${post != null ? post.spec.cover : (singlePage != null ? singlePage.spec.cover : null)},
+    sgFallback=${sgOrigin + '/themes/z-blog-sg/assets/worldlines.png'},
+    sgImage=${#strings.isEmpty(sgCover) ? sgFallback : (#strings.startsWith(sgCover, '/') and !#strings.startsWith(sgCover, '//') ? sgOrigin + sgCover : (#strings.startsWith(sgCover, 'https://') or #strings.startsWith(sgCover, 'http://') ? sgCover : sgFallback))}">
   <meta name="description" th:content="${sgSummary}" />
+  <link rel="canonical" th:if="${sgUrl != null}" th:href="${sgUrl}" />
   <meta property="og:site_name" th:content="${site.title}" />
-  <meta property="og:type" th:content="${sgIsPost ? 'article' : 'website'}" />
-  <meta property="og:title" th:content="${sgTitle}" />
+  <meta property="og:type" th:content="${post != null ? 'article' : 'website'}" />
+  <meta property="og:title" th:content="${sgLabel}" />
   <meta property="og:description" th:content="${sgSummary}" />
-  <meta
-    property="og:url"
-    th:if="${sgPermalink != null and sgOrigin != null and !#strings.isEmpty(sgOrigin)}"
-    th:content="${sgOrigin + sgPermalink}"
-  />
-  <link
-    rel="canonical"
-    th:if="${sgPermalink != null and sgOrigin != null and !#strings.isEmpty(sgOrigin)}"
-    th:href="${sgOrigin + sgPermalink}"
-  />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" th:content="${sgTitle}" />
+  <meta property="og:url" th:if="${sgUrl != null}" th:content="${sgUrl}" />
+  <meta property="og:image" th:if="${sgUrl != null}" th:content="${sgImage}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" th:content="${sgLabel}" />
   <meta name="twitter:description" th:content="${sgSummary}" />
-  <link rel="alternate" type="application/rss+xml" th:href="'/rss.xml'" th:title="${site.title}" />
+  <meta name="twitter:image" th:if="${sgUrl != null}" th:content="${sgImage}" />
+  <link rel="alternate" type="application/rss+xml" href="/rss.xml" th:title="${site.title}" />
 </th:block>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>世界线观测站 · α 与 β 的变动率区间</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".4"><stop stop-color="#0c2039"/><stop offset=".57" stop-color="#0b1427"/><stop offset="1" stop-color="#2a1b25"/></linearGradient>
+    <linearGradient id="scale"><stop stop-color="#7bdfff"/><stop offset=".5" stop-color="#dfedff"/><stop offset="1" stop-color="#ff9962"/></linearGradient>
+    <pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path stroke="#bcd7ff" stroke-opacity=".07" fill="none" d="M42 0H0V42"/></pattern>
+    <pattern id="ticks" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 0V10" stroke="#a9c4e2" stroke-width="2"/></pattern>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1200v630H0z"/>
+  <path fill="url(#grid)" d="M0 0h1200v630H0z"/>
+  <g fill="none" stroke="#b7cce9" opacity=".23" transform="translate(990 98) rotate(-28)">
+    <circle r="108"/><circle r="122" stroke-width="6" stroke-dasharray="1 10"/>
+    <ellipse rx="216" ry="45"/><circle cx="-108" r="6" fill="#e9f8ff"/>
+  </g>
+  <g font-family="Consolas,monospace" fill="#adbed6">
+    <text x="94" y="98" font-size="24" letter-spacing="5">WORLDLINE  /  OBSERVATORY</text>
+    <text x="88" y="204" fill="#f1f7ff" font-size="80" font-family="Microsoft YaHei, sans-serif" font-weight="bold" letter-spacing="4">世界线观测站</text>
+    <path fill="url(#ticks)" d="M100 440H1101V460H100z"/>
+    <path stroke="url(#scale)" stroke-width="4" d="M100 435H1100"/>
+    <path stroke="#dae4f8" stroke-width="3" d="M100 420v32m500-32v32m500-32v32"/>
+    <g font-size="30" text-anchor="middle">
+      <text x="100" y="502">0%</text><text x="600" y="502">1%</text><text x="1100" y="502">2%</text>
+    </g>
+    <g font-size="54" text-anchor="middle">
+      <g fill="#89deff">
+        <text x="350" y="343">α  0.571024%</text>
+        <circle cx="385.512" cy="435" r="9"/><path stroke="#89deff" stroke-width="2" stroke-dasharray="4 5" d="M385.512 362v66"/>
+      </g>
+      <g fill="#ffab76">
+        <text x="850" y="343">β  1.048596%</text>
+        <circle cx="624.298" cy="435" r="9"/><path fill="none" stroke="#ffab76" stroke-width="2" stroke-dasharray="4 5" d="M712 362H679L624.298 420v8"/>
+      </g>
+    </g>
+    <text x="96" y="568" font-size="21" letter-spacing="4">D-MAIL  /  001</text>
+    <text x="1106" y="568" text-anchor="end" font-size="21" letter-spacing="4">DIVERGENCE METER</text>
+  </g>
+</svg>

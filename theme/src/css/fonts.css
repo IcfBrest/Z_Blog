@@ -1,17 +1,22 @@
-/*
- * 字体全部自托管（DR-4）：通过 Fontsource 引入 woff2，Vite 会把字体文件
- * 一起打进主题包的 assets/ 目录，页面不引用任何外部字体服务。
- *
- * Fontsource 的 @font-face 自带 font-display: swap；中文按 unicode-range
- * 拆成多个子集，浏览器只取当前页面用到的切片，不会一次拉全量。
- */
+/* 界面只请求三个自托管 WOFF2 文件。文章中的其他汉字使用本机中文字体。 */
+@font-face {
+  font-family: "Orbitron";
+  font-weight: 700;
+  font-display: swap;
+  src: url("@fontsource/orbitron/files/orbitron-latin-700-normal.woff2") format("woff2");
+}
 
-/* 标题与数字：几何感强的无衬线，接近显示器数字的观感 */
-@import "@fontsource/orbitron/400.css";
-@import "@fontsource/orbitron/700.css";
+@font-face {
+  font-family: "JetBrains Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
 
-/* 正文与代码：等宽，保证终端质感与代码块对齐 */
-@import "@fontsource/jetbrains-mono/400.css";
-
-/* 中文正文：Noto Sans SC，按 unicode-range 子集按需加载 */
-@import "@fontsource/noto-sans-sc/400.css";
+@font-face {
+  font-family: "Noto UI";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/noto-ui.woff2") format("woff2");
+  unicode-range: U+3000-303F, U+4E00-9FFF, U+FF01-FF60;
+}

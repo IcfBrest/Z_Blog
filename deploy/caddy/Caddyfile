@@ -12,6 +12,13 @@
 	# 上传附件多为已压缩格式（jpg/png/zip），压缩主要作用于 HTML/CSS/JS
 	encode gzip
 
+	# 仅成功响应的带构建指纹资源长期缓存。页面、上传文件与插件脚本保持原策略。
+	@themeAsset path_regexp asset ^/themes/z-blog-sg/assets/[^/]+-[A-Za-z0-9_-]{8}\.(js|css|woff2|webp)$
+	header @themeAsset {
+		Cache-Control "public, max-age=31536000, immutable"
+		match status 200 206
+	}
+
 	# route 保持书写顺序（顶层直接用 handle_path + reverse_proxy 会受
 	# Caddy 的指令排序影响，万一顺序反了，/artalk 会先被 Halo 接走）。
 	route {

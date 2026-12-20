@@ -1,0 +1,149 @@
+{
+  "profile": [
+    "12.8.2",
+    {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+  ],
+  "data": {
+    "home": {
+      "path": "/",
+      "assets": [
+        "main-DZsvV9aT.js",
+        "main-DsYljAHg.css"
+      ],
+      "runs": [
+        {
+          "score": 73,
+          "lcpMs": 5021,
+          "cls": 0.005,
+          "tbtMs": 0,
+          "totalKiB": 607,
+          "fontsKiB": 304
+        },
+        {
+          "score": 77,
+          "lcpMs": 4104,
+          "cls": 0.148,
+          "tbtMs": 0,
+          "totalKiB": 606,
+          "fontsKiB": 304
+        },
+        {
+          "score": 73,
+          "lcpMs": 5011,
+          "cls": 0.148,
+          "tbtMs": 0,
+          "totalKiB": 607,
+          "fontsKiB": 304
+        }
+      ],
+      "median": {
+        "score": 73,
+        "lcpMs": 5011,
+        "cls": 0.148,
+        "tbtMs": 0,
+        "totalKiB": 607,
+        "fontsKiB": 304
+      },
+      "pass": false
+    },
+    "article": {
+      "path": "/archives/m56-photo",
+      "assets": [
+        "main-DZsvV9aT.js",
+        "main-DsYljAHg.css"
+      ],
+      "runs": [
+        {
+          "score": 64,
+          "lcpMs": 6713,
+          "cls": 0,
+          "tbtMs": 0,
+          "totalKiB": 886,
+          "fontsKiB": 440
+        },
+        {
+          "score": 81,
+          "lcpMs": 4089,
+          "cls": 0.039,
+          "tbtMs": 24,
+          "totalKiB": 886,
+          "fontsKiB": 440
+        },
+        {
+          "score": 80,
+          "lcpMs": 4243,
+          "cls": 0,
+          "tbtMs": 4,
+          "totalKiB": 887,
+          "fontsKiB": 440
+        }
+      ],
+      "median": {
+        "score": 80,
+        "lcpMs": 4243,
+        "cls": 0,
+        "tbtMs": 4,
+        "totalKiB": 886,
+        "fontsKiB": 440
+      },
+      "pass": false
+    },
+    "archives": {
+      "path": "/archives",
+      "assets": [
+        "main-DZsvV9aT.js",
+        "main-DsYljAHg.css"
+      ],
+      "runs": [
+        {
+          "score": 76,
+          "lcpMs": 4266,
+          "cls": 0.004,
+          "tbtMs": 0,
+          "totalKiB": 491,
+          "fontsKiB": 342
+        },
+        {
+          "score": 98,
+          "lcpMs": 1987,
+          "cls": 0.004,
+          "tbtMs": 0,
+          "totalKiB": 492,
+          "fontsKiB": 342
+        },
+        {
+          "score": 98,
+          "lcpMs": 1977,
+          "cls": 0.003,
+          "tbtMs": 0,
+          "totalKiB": 492,
+          "fontsKiB": 342
+        }
+      ],
+      "median": {
+        "score": 98,
+        "lcpMs": 1987,
+        "cls": 0.004,
+        "tbtMs": 0,
+        "totalKiB": 492,
+        "fontsKiB": 342
+      },
+      "pass": true
+    }
+  }
+}

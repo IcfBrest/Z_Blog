@@ -94,6 +94,25 @@ export async function initComments(): Promise<void> {
   const mount = document.getElementById(MOUNT_ID);
   if (!mount) return;
 
+  // 长文先加载正文。直接访问评论锚点时立即挂载，以免找不到目标。
+  if ("IntersectionObserver" in window && !location.hash) {
+    await new Promise<void>((resolve) => {
+      const ready = () => {
+        observer.disconnect();
+        window.removeEventListener("hashchange", anchor);
+        resolve();
+      };
+      const anchor = () => {
+        if (/^#(sg-comments|atk-|comment)/.test(location.hash)) ready();
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) ready();
+      }, { rootMargin: "480px 0px" });
+      observer.observe(mount);
+      window.addEventListener("hashchange", anchor);
+    });
+  }
+
   const server = commentsServer(mount.dataset.server || "");
   const site = mount.dataset.site || "";
   const pageKey = window.location.pathname;

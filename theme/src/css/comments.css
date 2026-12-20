@@ -117,7 +117,7 @@ body .atk-layer-wrap.atk-dark-mode {
 }
 
 .sg-comments .atk-main-editor > .atk-bottom .atk-send-btn {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   border-radius: 0.6rem;
   color: var(--bg-deep);
   background: var(--accent);
@@ -215,6 +215,26 @@ body .atk-layer-wrap.atk-dark-mode {
 }
 
 @media (max-width: 600px) {
+  .sg-comments {
+    margin-top: 1.5rem;
+    padding: 0.75rem;
+  }
+
+  .sg-comments .atk-main-editor > .atk-header input {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .sg-comments .atk-main-editor > .atk-bottom {
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    padding: 0.375rem;
+  }
+
+  .sg-comments .atk-main-editor :is(input, textarea) {
+    scroll-margin-block: 1rem 5rem;
+  }
+
   .sg-comments .atk-comment-wrap > .atk-comment {
     gap: 0.45rem;
   }

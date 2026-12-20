@@ -19,8 +19,10 @@ import { initSearch } from "./search";
 import { initSealed } from "./sealed";
 import { addContents, initFriends } from "./reading";
 import { initAnalytics } from "./analytics.mjs";
+import { initMenu } from "./menu";
 
 function boot(): void {
+  initMenu();
   initMotion();
   initWorldline();
   initDivergence();

@@ -1,0 +1,254 @@
+{
+  "cold": {
+    "result": 39.53,
+    "samples": [
+      {
+        "sg-m56-halo-1": 0,
+        "sg-m56-umami-1": 0,
+        "sg-m56-halodb-1": 0,
+        "sg-m56-umami-db-1": 0,
+        "sg-m56-analytics-edge-1": 0,
+        "sg-m56-artalk-1": 0
+      },
+      {
+        "sg-m56-halo-1": 0,
+        "sg-m56-umami-1": 0,
+        "sg-m56-halodb-1": 17.3,
+        "sg-m56-umami-db-1": 16.96,
+        "sg-m56-analytics-edge-1": 13.52,
+        "sg-m56-artalk-1": 12.33
+      },
+      {
+        "sg-m56-halo-1": 0,
+        "sg-m56-umami-1": 0,
+        "sg-m56-halodb-1": 17.3,
+        "sg-m56-umami-db-1": 16.96,
+        "sg-m56-analytics-edge-1": 13.5,
+        "sg-m56-artalk-1": 12.32
+      },
+      {
+        "sg-m56-halo-1": 0,
+        "sg-m56-umami-1": 0,
+        "sg-m56-halodb-1": 17.95,
+        "sg-m56-umami-db-1": 17.62,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 205.4,
+        "sg-m56-umami-1": 74.14,
+        "sg-m56-halodb-1": 17.95,
+        "sg-m56-umami-db-1": 19.23,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 219.9,
+        "sg-m56-umami-1": 99.84,
+        "sg-m56-halodb-1": 17.95,
+        "sg-m56-umami-db-1": 19.2,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 251.6,
+        "sg-m56-umami-1": 80.16,
+        "sg-m56-halodb-1": 22.8,
+        "sg-m56-umami-db-1": 19.2,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 276.4,
+        "sg-m56-umami-1": 83.43,
+        "sg-m56-halodb-1": 35.32,
+        "sg-m56-umami-db-1": 19.2,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 292.5,
+        "sg-m56-umami-1": 103.2,
+        "sg-m56-halodb-1": 35.36,
+        "sg-m56-umami-db-1": 19.43,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 309.7,
+        "sg-m56-umami-1": 80.94,
+        "sg-m56-halodb-1": 35.36,
+        "sg-m56-umami-db-1": 20.14,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.21
+      },
+      {
+        "sg-m56-halo-1": 322.4,
+        "sg-m56-umami-1": 19.3,
+        "sg-m56-halodb-1": 36.84,
+        "sg-m56-umami-db-1": 18.54,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.21
+      },
+      {
+        "sg-m56-halo-1": 346,
+        "sg-m56-umami-1": 37.33,
+        "sg-m56-halodb-1": 36.77,
+        "sg-m56-umami-db-1": 19.07,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.21
+      },
+      {
+        "sg-m56-halo-1": 350.6,
+        "sg-m56-umami-1": 66.2,
+        "sg-m56-halodb-1": 37.99,
+        "sg-m56-umami-db-1": 19.07,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.21
+      },
+      {
+        "sg-m56-halo-1": 359.5,
+        "sg-m56-umami-1": 98.77,
+        "sg-m56-halodb-1": 38.15,
+        "sg-m56-umami-db-1": 19.08,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.21
+      },
+      {
+        "sg-m56-halo-1": 361.4,
+        "sg-m56-umami-1": 125.4,
+        "sg-m56-halodb-1": 38.33,
+        "sg-m56-umami-db-1": 19.08,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.21
+      },
+      {
+        "sg-m56-halo-1": 365.8,
+        "sg-m56-umami-1": 115.3,
+        "sg-m56-halodb-1": 38.59,
+        "sg-m56-umami-db-1": 19.08,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.21
+      },
+      {
+        "sg-m56-halo-1": 382.3,
+        "sg-m56-umami-1": 134.1,
+        "sg-m56-halodb-1": 38.84,
+        "sg-m56-umami-db-1": 19.08,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.21
+      },
+      {
+        "sg-m56-halo-1": 393.9,
+        "sg-m56-umami-1": 134,
+        "sg-m56-halodb-1": 39.02,
+        "sg-m56-umami-db-1": 19.08,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.21
+      },
+      {
+        "sg-m56-halo-1": 397.2,
+        "sg-m56-umami-1": 134.3,
+        "sg-m56-halodb-1": 38.8,
+        "sg-m56-umami-db-1": 19.2,
+        "sg-m56-analytics-edge-1": 13.45,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 402.4,
+        "sg-m56-umami-1": 134.3,
+        "sg-m56-halodb-1": 39.17,
+        "sg-m56-umami-db-1": 19.11,
+        "sg-m56-analytics-edge-1": 13.46,
+        "sg-m56-artalk-1": 12.23
+      }
+    ],
+    "diskMiB": [
+      121.39,
+      121.26
+    ]
+  },
+  "search": {
+    "result": {
+      "n": 30,
+      "median": 18,
+      "maximum": 713
+    },
+    "samples": [
+      {
+        "sg-m56-halo-1": 423.2,
+        "sg-m56-umami-1": 130.5,
+        "sg-m56-halodb-1": 39.12,
+        "sg-m56-umami-db-1": 19.24,
+        "sg-m56-analytics-edge-1": 13.74,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 425.5,
+        "sg-m56-umami-1": 130.5,
+        "sg-m56-halodb-1": 39,
+        "sg-m56-umami-db-1": 19.12,
+        "sg-m56-analytics-edge-1": 13.64,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 434.4,
+        "sg-m56-umami-1": 130.5,
+        "sg-m56-halodb-1": 39,
+        "sg-m56-umami-db-1": 19.28,
+        "sg-m56-analytics-edge-1": 15.54,
+        "sg-m56-artalk-1": 12.23
+      }
+    ],
+    "diskMiB": [
+      121.27,
+      121.28
+    ]
+  },
+  "upload": {
+    "result": {
+      "n": 4,
+      "median": 34,
+      "maximum": 321
+    },
+    "samples": [
+      {
+        "sg-m56-halo-1": 438.4,
+        "sg-m56-umami-1": 130.5,
+        "sg-m56-halodb-1": 39.02,
+        "sg-m56-umami-db-1": 19.11,
+        "sg-m56-analytics-edge-1": 15.54,
+        "sg-m56-artalk-1": 12.23
+      }
+    ],
+    "diskMiB": [
+      121.28,
+      121.81
+    ]
+  },
+  "backup": {
+    "result": 4.38,
+    "samples": [
+      {
+        "sg-m56-halo-1": 438.2,
+        "sg-m56-umami-1": 130.5,
+        "sg-m56-halodb-1": 42.14,
+        "sg-m56-umami-db-1": 19.17,
+        "sg-m56-analytics-edge-1": 15.54,
+        "sg-m56-artalk-1": 12.23
+      },
+      {
+        "sg-m56-halo-1": 438.2,
+        "sg-m56-umami-1": 130.5,
+        "sg-m56-halodb-1": 44.96,
+        "sg-m56-umami-db-1": 23.1,
+        "sg-m56-analytics-edge-1": 15.54,
+        "sg-m56-artalk-1": 12.23
+      }
+    ],
+    "diskMiB": [
+      121.81,
+      121.81
+    ]
+  }
+}

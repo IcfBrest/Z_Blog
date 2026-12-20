@@ -82,6 +82,7 @@
           class="nav-toggle"
           type="checkbox"
           id="sg-nav-toggle"
+          aria-controls="sg-navigation"
           aria-label="展开或收起导航"
         />
         <label class="nav-toggle-label" for="sg-nav-toggle" aria-hidden="true">
@@ -90,7 +91,7 @@
           </svg>
         </label>
 
-        <nav class="sg-nav" aria-label="主导航" th:with="
+        <nav class="sg-nav" id="sg-navigation" aria-label="主导航" th:with="
           menu=${menuFinder.getPrimary()},
           memberSlug=${#strings.isEmpty(theme.config.basic.member_page_slug) ? 'about' : theme.config.basic.member_page_slug},
           friendsSlug=${#strings.isEmpty(theme.config.basic.friends_page_slug) ? 'friends' : theme.config.basic.friends_page_slug}">

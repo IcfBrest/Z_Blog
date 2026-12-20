@@ -149,6 +149,23 @@ if [ "$DO_FONTS" -eq 1 ]; then
     bad "主题包内没有 woff2 字体文件"
   fi
 
+  if grep -q 'noto-ui-' "$CSS_FILE" && [ -s "$ASSETS/licenses/noto-sans-sc.txt" ]; then
+    ok "界面字体子集和授权文件已打包"
+  else
+    bad "缺少界面字体子集或授权文件"
+  fi
+
+  for portrait in kurisu mayuri; do
+    original="$(find "$ASSETS" -name "$portrait-*.webp" ! -name '*-mobile-*' -print -quit)"
+    mobile="$(find "$ASSETS" -name "$portrait-mobile-*.webp" -print -quit)"
+    if [ -s "$original" ] && [ -s "$mobile" ] && grep -q "$portrait-mobile-" "$CSS_FILE" \
+      && [ "$(wc -c < "$mobile")" -lt "$(wc -c < "$original")" ]; then
+      ok "$portrait 移动版插画已引用且小于原图"
+    else
+      bad "$portrait 缺少插画、样式引用或移动版未缩小"
+    fi
+  done
+
   if grep -Eq 'font-display:\s*swap' "$CSS_FILE"; then
     ok "字体声明使用 font-display: swap"
   else
@@ -716,10 +733,17 @@ if [ "$DO_INTEGRATIONS" -eq 1 ]; then
     bad "以下模板缺 SEO 元信息：$seo_missing"
   fi
 
-  if grep -q 'rel="canonical"' "$TPL/post.html"; then
-    ok "文章页输出 canonical（站点 URL 可用时）"
+  for t in $TEMPLATES; do
+    [ "$t" = "error/error" ] && continue
+    for tag in 'rel="canonical"' 'og:url' 'og:image' 'twitter:image'; do
+      grep -q -- "$tag" "$TPL/$t.html" || bad "$t 缺少 $tag"
+    done
+  done
+  if [ -s "$ASSETS/worldlines.png" ] && grep -q 'noindex' "$TPL/error/error.html" \
+    && ! grep -q 'rel="canonical"' "$TPL/error/error.html"; then
+    ok "分享封面已打包，错误页面禁止索引且不输出 canonical"
   else
-    bad "文章页没有 canonical"
+    bad "分享封面或错误页索引设置异常"
   fi
 
   # 9) 页脚订阅入口：RSS 与 sitemap 都是 Halo 内置插件给出的稳定路径

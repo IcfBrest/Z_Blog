@@ -72,7 +72,7 @@ pnpm build-only     # 只构建：生成 templates/ 与 templates/assets/
 - `templates/*.html` —— 10 个路由模板，`<include>` 在构建期做文本替换：骨架与片段被直接内联进每个路由文件
 - `templates/` 里**不应**出现 `layout.html`。一旦出现，说明 include 解析到了 `src/layout.html` 而不是 `src/partials/layout.html`，产物会变成没有任何页面内容的空壳（`check-theme.sh` 会直接报错）
 - `templates/assets/main-<hash>.css` —— 打包后的样式，含全部 token 与 `@font-face`
-- `templates/assets/*.woff2` —— 自托管字体分片（Noto Sans SC 按 unicode-range 切片）
+- `templates/assets/*.woff2` —— 自托管 Orbitron、JetBrains Mono 和 Noto Sans SC 界面子集。正文中文使用系统字体。
 
 体积预算（M3a 起，回归时看这三个数）：
 
@@ -82,7 +82,9 @@ pnpm build-only     # 只构建：生成 templates/ 与 templates/assets/
 | `templates/assets/main-*.css` | 141.78 kB | 142.36 kB（gzip 59.92 kB） | 153.53 kB（gzip 62.79 kB） | 152.26 kB（gzip 61.71 kB） |
 | `dist/z-blog-sg-<版本>.zip` | 5.48 MB | 5.50 MB | 5.51 MB | 5.52 MB |
 
-交互层 JS 的预算是 **25 kB**（未压缩），当前 8.45 kB；主题包的体积几乎全部来自中文字体分片，加页面结构基本不影响下载量。`check-theme.sh --components` 会断言动画只用 `transform`/`opacity` 且时长一律引用 `--motion-*`，避免回归时悄悄引入重排。
+交互层 JS 的预算是 **25 kB**（未压缩）。`check-theme.sh --components` 检查动画属性和 `--motion-*` 时长。移动端性能报告和复测命令见 [M5.6](../docs/M5.6.md)。
+
+新增中文界面文案后，可在安装主题依赖及 Python 包 `fonttools`、`brotli` 后从仓库根目录运行 `python tools/subset-ui.py`，同步提交生成的字体和授权文件。普通构建直接使用仓库内的子集。宽度不超过 900 px 时使用 `src/images/*-mobile.webp`，替换原图时也要更新对应的 896 像素宽版本。
 
 ## 打包
 
@@ -91,7 +93,7 @@ cd theme
 pnpm build
 ```
 
-`pnpm build` = `vite build && theme-package`，产出 `theme/dist/z-blog-sg-<版本>.zip`（约 5.5 MB，体积主要来自中文字体分片，可一起打进主题包）。版本号取自 `theme.yaml` 的 `spec.version`。这个 zip 就是分发物，直接上传到 Halo 控制台安装。
+`pnpm build` = `vite build && theme-package`，产出 `theme/dist/z-blog-sg-<版本>.zip`（1.9.3 约 515 KiB）。版本号取自 `theme.yaml` 的 `spec.version`。这个 zip 就是分发物，直接上传到 Halo 控制台安装。
 
 ## 安装到本地 Halo
 
@@ -286,17 +288,12 @@ docker compose -f deploy/docker-compose.yml up -d halodb halo
 
 ## SEO 与订阅
 
-`src/partials/meta.html` 被 10 个路由模板的 `<head>` include，输出站点级 SEO 元信息：
+九种可索引模板通过 `src/partials/meta.html` 输出规范链接、Open Graph 与 Twitter 大图卡片。路由传入页面标题、路径及可选页码。地址取自 Halo 的 `site.url`，保留分页路径并排除跟踪参数。错误页单独输出 `noindex,follow`，不生成规范链接。
 
-| 标签 | 取值 |
-|---|---|
-| `<meta name="description">` | 文章/页面取摘要，列表页取站点副标题 |
-| `og:site_name` / `og:type` / `og:title` / `og:description` | 文章页 `og:type=article`，其余 `website` |
-| `twitter:card` / `twitter:title` / `twitter:description` | `summary` 卡片 |
-| `og:url` 与 `<link rel="canonical">` | **仅在站点地址可用时输出**（见下） |
-| `<link rel="alternate" type="application/rss+xml">` | `/rss.xml` |
-
-`og:url` 与 `canonical` 必须是绝对地址，而模板里只有相对 permalink；拼绝对地址要读站点对外 URL（`site.url`）。拿不到就**整个不输出**——输出一个错的绝对地址比不输出更糟（搜索引擎会把页面当成另一条 URL）。在控制台把站点地址配好（或启动时给 Halo 正确的 `--halo.external-url`），这两个标签会自己出现，无需改主题。
+- 配置 `--halo.external-url` 时使用访客实际访问的根地址。日常站配置的是 `http://localhost:8090`，经 8091 访问也会指向 8090。
+- 文章、独立页面优先使用摘要，分类可使用自身说明。缺失时依次使用站点 SEO 描述、副标题和主题简介。文章使用 `og:type=article`。
+- 优先设置公开的站内封面，支持根路径与完整 HTTP(S) 地址。没有封面时使用主题内 1200 × 630 的刻度图。源文件位于 [content/worldlines.svg](../content/worldlines.svg)。
+- [M5.7 记录](../docs/M5.7.md)说明如何验证首篇、菜单、分享卡片、全文搜索、订阅、站点地图与抓取规则。
 
 页脚固定给出两个订阅入口，都是 Halo 内置插件提供的稳定路径：
 

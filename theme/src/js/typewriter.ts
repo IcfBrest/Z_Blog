@@ -15,7 +15,9 @@ export function initTypewriter(): void {
   const full = el.dataset.typing ?? "";
   if (full === "") return;
 
+  let timer: number | undefined;
   const finish = (): void => {
+    window.clearTimeout(timer);
     el.textContent = full;
     el.dataset.typingDone = "1";
   };
@@ -35,10 +37,10 @@ export function initTypewriter(): void {
     }
     el.textContent += full[index] ?? "";
     index += 1;
-    window.setTimeout(tick, CHAR_DELAY);
+    timer = window.setTimeout(tick, CHAR_DELAY);
   };
 
-  window.setTimeout(tick, START_DELAY);
+  timer = window.setTimeout(tick, START_DELAY);
 
   document.addEventListener("sg:motion", (event) => {
     const detail = (event as CustomEvent<{ motion: string }>).detail;

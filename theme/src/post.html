@@ -1,7 +1,24 @@
 <include src="layout.html">
   <template name="head">
     <title th:text="|${post.spec.title} - ${site.title}|">文章</title>
-    <include src="meta.html" />
+    <th:block th:with="sgPath=${post.status.permalink}, sgTitle=${post.spec.title}">
+      <include src="meta.html" />
+    </th:block>
+    <!-- 仅预取正文开头的本地单图。响应式图片、延迟加载和密文仍由原标记控制。 -->
+    <th:block
+      th:with="body=${post.content.content}"
+      th:if="${!#strings.isEmpty(post.content.content) and !#strings.contains(post.content.content, 'data-dmail-sealed')}"
+    >
+      <th:block th:if="${#strings.indexOf(body, '<img ') >= 0 and #strings.indexOf(body, '<img ') < 500 and !#strings.contains(#strings.substringBefore(body, '<img '), '<picture')}">
+        <th:block th:with="tag=${#strings.substringBefore(#strings.substringAfter(body, '<img '), '>')}">
+          <link
+            th:if="${tag != null and #strings.startsWith(tag, 'src=&quot;/upload/') and !#strings.contains(tag, 'srcset') and !#strings.contains(tag, 'loading=')}"
+            rel="preload" as="image" fetchpriority="high"
+            th:href="${#strings.substringBefore(#strings.substringAfter(tag, 'src=&quot;'), '&quot;')}"
+          />
+        </th:block>
+      </th:block>
+    </th:block>
   </template>
 
   <article class="sg-article">

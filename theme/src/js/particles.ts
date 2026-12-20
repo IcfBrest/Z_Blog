@@ -32,7 +32,6 @@ export function initParticles(): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const ink = readInk();
 
   let width = 0;
@@ -42,6 +41,7 @@ export function initParticles(): void {
   let running = false;
 
   const resize = (): void => {
+    const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth <= 768 ? 1.25 : 2);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = Math.floor(width * dpr);
@@ -75,9 +75,12 @@ export function initParticles(): void {
     ctx.globalAlpha = 1;
   };
 
-  const loop = (): void => {
+  let previous = 0;
+  const loop = (now: number): void => {
+    const step = previous ? Math.min((now - previous) * 0.06, 3) : 1;
+    previous = now;
     for (const star of stars) {
-      star.y += star.speed;
+      star.y += star.speed * step;
       if (star.y > height) {
         star.y = 0;
         star.x = Math.random() * width;
@@ -90,6 +93,7 @@ export function initParticles(): void {
   const start = (): void => {
     if (running) return;
     running = true;
+    previous = 0;
     frame = window.requestAnimationFrame(loop);
   };
 
@@ -105,11 +109,11 @@ export function initParticles(): void {
     paint();
   });
 
-  if (document.documentElement.getAttribute("data-motion") !== "off") start();
-
-  document.addEventListener("sg:motion", (event) => {
-    const detail = (event as CustomEvent<{ motion: string }>).detail;
-    if (detail?.motion === "off") stop();
+  const sync = () => {
+    if (document.hidden || document.documentElement.getAttribute("data-motion") === "off") stop();
     else start();
-  });
+  };
+  sync();
+  document.addEventListener("visibilitychange", sync);
+  document.addEventListener("sg:motion", sync);
 }

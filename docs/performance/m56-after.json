@@ -1,0 +1,149 @@
+{
+  "profile": [
+    "12.8.2",
+    {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.5600000000002,
+      "uploadThroughputKbps": 675,
+      "cpuSlowdownMultiplier": 4
+    },
+    {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+  ],
+  "data": {
+    "home": {
+      "path": "/",
+      "assets": [
+        "main-BSmoaMXt.css",
+        "main-FTLsK0s-.js"
+      ],
+      "runs": [
+        {
+          "score": 98,
+          "lcpMs": 2077,
+          "cls": 0.02,
+          "tbtMs": 0,
+          "totalKiB": 186,
+          "fontsKiB": 59
+        },
+        {
+          "score": 98,
+          "lcpMs": 2061,
+          "cls": 0.02,
+          "tbtMs": 0,
+          "totalKiB": 186,
+          "fontsKiB": 59
+        },
+        {
+          "score": 98,
+          "lcpMs": 2159,
+          "cls": 0.02,
+          "tbtMs": 0,
+          "totalKiB": 186,
+          "fontsKiB": 59
+        }
+      ],
+      "median": {
+        "score": 98,
+        "lcpMs": 2077,
+        "cls": 0.02,
+        "tbtMs": 0,
+        "totalKiB": 186,
+        "fontsKiB": 59
+      },
+      "pass": true
+    },
+    "article": {
+      "path": "/archives/m56-photo",
+      "assets": [
+        "main-BSmoaMXt.css",
+        "main-FTLsK0s-.js"
+      ],
+      "runs": [
+        {
+          "score": 97,
+          "lcpMs": 2416,
+          "cls": 0.025,
+          "tbtMs": 0,
+          "totalKiB": 375,
+          "fontsKiB": 59
+        },
+        {
+          "score": 96,
+          "lcpMs": 2641,
+          "cls": 0,
+          "tbtMs": 0,
+          "totalKiB": 375,
+          "fontsKiB": 59
+        },
+        {
+          "score": 97,
+          "lcpMs": 2441,
+          "cls": 0.025,
+          "tbtMs": 0,
+          "totalKiB": 375,
+          "fontsKiB": 59
+        }
+      ],
+      "median": {
+        "score": 97,
+        "lcpMs": 2441,
+        "cls": 0.025,
+        "tbtMs": 0,
+        "totalKiB": 375,
+        "fontsKiB": 59
+      },
+      "pass": true
+    },
+    "archives": {
+      "path": "/archives",
+      "assets": [
+        "main-BSmoaMXt.css",
+        "main-FTLsK0s-.js"
+      ],
+      "runs": [
+        {
+          "score": 100,
+          "lcpMs": 1389,
+          "cls": 0,
+          "tbtMs": 0,
+          "totalKiB": 152,
+          "fontsKiB": 59
+        },
+        {
+          "score": 98,
+          "lcpMs": 1831,
+          "cls": 0,
+          "tbtMs": 0,
+          "totalKiB": 152,
+          "fontsKiB": 59
+        },
+        {
+          "score": 100,
+          "lcpMs": 1385,
+          "cls": 0,
+          "tbtMs": 0,
+          "totalKiB": 152,
+          "fontsKiB": 59
+        }
+      ],
+      "median": {
+        "score": 100,
+        "lcpMs": 1389,
+        "cls": 0,
+        "tbtMs": 0,
+        "totalKiB": 152,
+        "fontsKiB": 59
+      },
+      "pass": true
+    }
+  }
+}

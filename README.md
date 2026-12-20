@@ -19,7 +19,7 @@
 | **M3b** | D-Mail 密码解锁：正文在发送端加密，浏览器 WebCrypto 解密，服务端只下发密文 | ✅ **已完成** |
 | **M4a** | 评论与 SEO（Artalk 评论后端 + RINE 频道样式、OG/Twitter 元信息、页脚 RSS 与站点地图入口） | ✅ **已完成** |
 | **M4b** | 全文搜索与 `/` 快捷键、Live2D 插件适配、Umami 统计 | 搜索和统计已接入，Live2D 延期 |
-| M5 | [上线清单](docs/上线计划.md) · [版本与恢复](docs/M5.1-M5.2.md) · [统计联调](docs/M5.4.md) · [核心流程](docs/M5.5.md) | M5.1、M5.2、M5.4、M5.5 已完成本地验收，生产接入待办 |
+| M5 | [上线清单](docs/上线计划.md) · [版本与恢复](docs/M5.1-M5.2.md) · [统计联调](docs/M5.4.md) · [核心流程](docs/M5.5.md) · [移动与性能](docs/M5.6.md) · [首发内容与 SEO](docs/M5.7.md) | M5.7 已完成本地候选稿和抓取验证，待站长确认、真机与生产验收 |
 
 上表记录各阶段的实现进度。生产验收以 M5 清单为准。
 
@@ -127,7 +127,7 @@ docker compose -f deploy/docker-compose.yml down           # 停止（数据保�
 装上 Steins;Gate 主题：
 
 ```bash
-# 1. 构建主题包（产出 theme/dist/z-blog-sg-1.9.2.zip）
+# 1. 构建主题包（产出 theme/dist/z-blog-sg-1.9.4.zip）
 (cd theme && pnpm install && pnpm build)
 
 # 2. 一条命令完成 起站 → 初始化 → 安装 → 激活 → 路由与组件断言，并保留站点

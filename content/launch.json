@@ -1,0 +1,18 @@
+{
+  "site": "世界线观测站",
+  "description": "技术、生活与随想，记录世界线上的每一次相遇。",
+  "categories": { "tech": "技术", "life": "生活", "thought": "随想" },
+  "tag": { "slug": "worldline", "name": "世界线" },
+  "article": {
+    "title": "世界线观测站的第一封 D-Mail",
+    "slug": "first-mail",
+    "category": "tech",
+    "excerpt": "如果能给过去的自己发一句话，你会写什么？从首页的两次点击说起，聊聊这座观测站的由来，以及如何让六位小数每次都变。",
+    "cover": "/upload/worldlines.png",
+    "search": "号码牌"
+  },
+  "pages": {
+    "about": { "title": "关于", "excerpt": "认识世界线观测站，了解阅读偏好、RINE 评论、访问统计和本站素材。" },
+    "friends": { "title": "友链", "excerpt": "这里收集站长与朋友们的个人博客。欢迎介绍你的网站和一篇想推荐的文章。" }
+  }
+}
