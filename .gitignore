@@ -3,6 +3,7 @@ deploy/data/
 
 # ── 真实凭据 ────────────────────────────────────────────
 deploy/.env
+deploy/monitoring/monitor.env
 deploy/.umami-local.json
 .env
 

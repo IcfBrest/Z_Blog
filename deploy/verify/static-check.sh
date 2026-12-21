@@ -242,13 +242,20 @@ check_artalk() {
     fi
   done
 
-  # 编排文件在 Windows 检出后是 CRLF，`^      artalk:$` 这类行尾锚点的正则必须先去 CR
+  # 评论和统计故障不能阻塞入口。另由生产预检核对合并后的实际依赖图。
   local prod_body=""
   [ -f "$PROD" ] && prod_body="$(tr -d '\r' <"$PROD")"
-  if printf '%s\n' "$prod_body" | grep -A1 '^      artalk:$' | grep -q 'service_healthy'; then
-    ok "生产叠加层：Caddy 等 artalk 健康后才启动"
+  if printf '%s\n' "$prod_body" | grep -A1 '^      halo:$' | grep -q 'service_healthy' &&
+     ! printf '%s\n' "$prod_body" | grep -Eq '^      (artalk|umami):'; then
+    ok "生产入口只等待 Halo，不依赖评论与统计"
   else
-    bad "生产叠加层未让 Caddy 依赖 artalk"
+    bad "生产入口与可选服务的启动依赖异常"
+  fi
+  if grep -Fq '127.0.0.1:9080/ready' "$PROD" &&
+     grep -Fq 'rewrite * /actuator/health/readiness' deploy/caddy/Caddyfile; then
+    ok "生产入口通过 Caddy 代理检查 Halo 就绪状态"
+  else
+    bad "生产入口未检查上游就绪状态"
   fi
 
   if [ -f deploy/caddy/Caddyfile ] && grep -q 'handle_path /artalk/\*' deploy/caddy/Caddyfile; then
@@ -406,6 +413,7 @@ check_eol() {
   local targets=()
   while IFS= read -r f; do targets+=("$f"); done < <(find deploy -type f -name '*.sh' | sort)
   [ -f deploy/caddy/Caddyfile ] && targets+=("deploy/caddy/Caddyfile")
+  targets+=("deploy/monitoring/sg-blog-monitor.service" "deploy/monitoring/sg-blog-monitor.timer")
 
   if [ "${#targets[@]}" -eq 0 ]; then
     bad "未找到任何脚本或 Caddyfile"
@@ -414,6 +422,10 @@ check_eol() {
 
   local crlf=0
   for f in "${targets[@]}"; do
+    if [ ! -f "$f" ]; then
+      bad "缺少 $f"
+      continue
+    fi
     if grep -qU $'\r' "$f" 2>/dev/null; then
       bad "$f 含 CRLF 换行，Linux 上会以 \\r: command not found 失败"
       crlf=1

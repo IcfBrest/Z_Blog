@@ -1,12 +1,22 @@
 # Caddy 2：按 {$DOMAIN} 自动申请并续期证书，反代到容器网络内的 Halo。
 #
 # {$DOMAIN} 由 docker-compose.prod.yml 里 caddy 服务的环境变量注入，
-# 换域名只需要改 .env 中的 DOMAIN，然后 docker compose up -d caddy。
+# 换域名时同步设置 DOMAIN 和 HALO_EXTERNAL_URL，再运行生产预检。
 #
 # 校验（无需本地安装 caddy）：
 #   docker run --rm -e DOMAIN=blog.example.com \
 #     -v "$PWD/deploy/caddy:/etc/caddy:ro" caddy:2-alpine \
 #     caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
+# 只监听容器回环地址。外部 HTTPS、重定向及正文另由 monitor.py 验证。
+http://127.0.0.1:9080 {
+	bind 127.0.0.1
+	handle /ready {
+		rewrite * /actuator/health/readiness
+		reverse_proxy halo:8090
+	}
+	respond 404
+}
 
 {$DOMAIN:blog.example.com} {
 	# 上传附件多为已压缩格式（jpg/png/zip），压缩主要作用于 HTML/CSS/JS

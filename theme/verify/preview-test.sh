@@ -8,9 +8,10 @@
 #   bash theme/verify/preview-test.sh --integrations # 追加外部集成断言（Artalk 评论后端 + 评论挂载点）
 #   bash theme/verify/preview-test.sh --seo     # 追加 SEO 元信息与 /rss.xml、/sitemap.xml 订阅出口断言
 #   bash theme/verify/preview-test.sh --search  # 验证预置搜索插件及标题和正文索引
+#   bash theme/verify/preview-test.sh --upload  # 仅供空站演练，上传刻度图到附件库
 #   bash theme/verify/preview-test.sh --plugins # 额外下载并安装 Live2D，仅手动选用
 #
-# 环境变量：BASE_URL / HALO_ADMIN_USER / HALO_ADMIN_PASS / HALO_ADMIN_EMAIL / HALO_SITE_TITLE / ARTALK_URL
+# 环境变量：BASE_URL / HALO_SETUP_EXTERNAL_URL / HALO_ADMIN_USER / HALO_ADMIN_PASS / HALO_ADMIN_EMAIL / HALO_SITE_TITLE / ARTALK_URL
 #
 # 退出码：0 通过 / 1 有失败 / 2 用法错误 / 3 前置条件缺失
 #
@@ -41,6 +42,7 @@ SEO=0
 SEALED=0
 PLUGINS=0
 SEARCH=0
+UPLOAD=0
 ARTALK_URL="${ARTALK_URL:-http://127.0.0.1:23366}"
 
 usage() {
@@ -56,6 +58,7 @@ for arg in "$@"; do
     --seo) SEO=1 ;;
     --sealed) SEALED=1 ;;
     --search) SEARCH=1 ;;
+    --upload) UPLOAD=1 ;;
     --plugins) PLUGINS=1; SEARCH=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "未知参数：$arg" >&2; usage >&2; exit 2 ;;
@@ -195,7 +198,7 @@ elif [ "$setup_code" = "200" ]; then
   code="$(printf '%s' "$SITE_TITLE" | curl -sS -b "$JAR" -c "$JAR" -o "$BODY" -w '%{http_code}' -X POST "$BASE_URL/system/setup" \
     --data-urlencode "_csrf=$csrf" \
     --data-urlencode "language=zh-CN" \
-    --data-urlencode "externalUrl=$BASE_URL" \
+    --data-urlencode "externalUrl=${HALO_SETUP_EXTERNAL_URL:-$BASE_URL}" \
     --data-urlencode "siteTitle@-" \
     --data-urlencode "username=$ADMIN_USER" \
     --data-urlencode "email=$ADMIN_EMAIL" \
@@ -361,6 +364,19 @@ mk_page sg-page-about 关于 about "站长 · 观测者。这里是我在世界�
 mk_page sg-page-friends 友链 friends "- [示例站点](https://example.com) —— 另一条世界线上的观测站"
 
 # ── 安装并激活主题 ───────────────────────────────────────
+if [ "$UPLOAD" -eq 1 ]; then
+  code="$(cd "$THEME_ROOT" && curl -sS -o "$BODY" -w '%{http_code}' -b "$JAR" -c "$JAR" \
+    -H "X-XSRF-TOKEN: $xsrf" -H 'Accept: application/json' \
+    -F policyName=default-policy -F groupName= \
+    -F 'file=@public/assets/worldlines.png;type=image/png' \
+    "$BASE_URL/apis/api.console.halo.run/v1alpha1/attachments/upload")"
+  upload_rc=$?
+  case "$code" in
+    200|201) ok "刻度图已上传" ;;
+    *) bad "上传刻度图失败（curl $upload_rc，HTTP $code）"; fail_out ;;
+  esac
+fi
+
 step "4/6 安装并激活主题"
 
 install_code="$(curl -s -D "$TMP/install.hdr" -b "$JAR" -c "$JAR" -o "$BODY" -w '%{http_code}' -X POST \

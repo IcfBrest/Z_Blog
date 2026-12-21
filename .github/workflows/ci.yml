@@ -17,6 +17,8 @@ jobs:
           python-version: '3.12'
       - name: 备份、恢复与本机模拟告警
         run: python -B deploy/backup/test_backup.py -v
+      - name: 生产配置、启动隔离与探测告警
+        run: python -B deploy/verify/test_production.py -v
       - name: 校验编排、环境变量、手册与换行符
         run: bash deploy/verify/static-check.sh --all
 

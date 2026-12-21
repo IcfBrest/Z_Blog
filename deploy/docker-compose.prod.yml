@@ -1,7 +1,7 @@
 # 生产叠加层：在基础定义之上追加 Caddy 反向代理与 80/443。
 #
-#   docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml \
-#     --env-file deploy/.env up -d
+#   python3 deploy/production.py check
+#   python3 deploy/production.py up
 #
 # 刻意不使用 compose profiles：叠加层文件本身就是"线上"开关。若再挂 profile，
 # 漏写 --profile 时 Caddy 不会启动，站点会在没有 HTTPS 的情况下裸奔，且不会报错。
@@ -10,12 +10,9 @@ services:
   caddy:
     image: ${CADDY_IMAGE:-caddy:2-alpine}
     restart: unless-stopped
+    # Artalk、Umami 按请求解析，仅各自的路由依赖它们。
     depends_on:
       halo:
-        condition: service_healthy
-      # Caddy 的 /artalk/* 反代目标是 artalk:23366，容器不存在时容器 DNS 直接解析失败，
-      # 所以要等评论后端健康再起 Caddy。
-      artalk:
         condition: service_healthy
     ports:
       - "80:80"
@@ -31,8 +28,8 @@ services:
       - ./data/caddy/data:/data
       - ./data/caddy/config:/config
     healthcheck:
-      test: ["CMD", "caddy", "version"]
-      interval: 60s
+      test: ["CMD-SHELL", "wget -q -T 4 -O - http://127.0.0.1:9080/ready | grep -q '\"status\":\"UP\"'"]
+      interval: 15s
       timeout: 5s
       retries: 3
       start_period: 10s

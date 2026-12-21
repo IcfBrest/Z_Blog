@@ -6,4 +6,6 @@
 # "\r: command not found" 失败。
 *.sh text eol=lf
 *.cron text eol=lf
+*.service text eol=lf
+*.timer text eol=lf
 Caddyfile text eol=lf

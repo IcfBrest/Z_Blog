@@ -111,7 +111,7 @@ docker volume rm sg-blog-halodb-data          # 彻底删除数据库（不可�
 | 地址 | 用途 |
 | --- | --- |
 | `http://localhost:23366` | 直接访问 Artalk（本地调试、探活） |
-| `http://<你的域名>/artalk/` | 线上入口，由 Caddy 剥掉 `/artalk` 前缀后转发 |
+| `https://<你的域名>/artalk/` | 线上入口，由 Caddy 剥掉 `/artalk` 前缀后转发 |
 
 > 本地评论后台为 [Artalk 控制中心](http://localhost:23366/sidebar/)。使用默认端口时，主题会在本地预览时直连 23366，在线上使用同域名的 `/artalk`。
 
@@ -159,7 +159,9 @@ docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.analytics.y
 **生产部署**　使用基础、生产和统计三个文件，不加载本地测试入口。先为生产生成独立密钥，按下文完成域名配置。
 
 ```bash
-docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml -f deploy/docker-compose.analytics.yml --env-file deploy/.env up -d --wait
+python3 -B deploy/production.py check --analytics
+# 首次部署先按下文完成 bootstrap --analytics 和管理账号设置
+python3 -B deploy/production.py up --analytics
 ```
 
 如 Caddy 已在运行，更新配置后执行同一编排下的 `exec caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile`。管理后台仅绑定回环端口，远程管理可用 `ssh -N -L 13000:127.0.0.1:3000 user@server` 后访问 `http://127.0.0.1:13000/`。生产使用独立站点 ID，按正式域名复验。
@@ -201,16 +203,19 @@ bash deploy/verify/static-check.sh --all      # 以上全部（含生产叠加�
 # 1. 获取代码
 git clone <你的仓库地址> /srv/zql-blog && cd /srv/zql-blog
 
-# 2. 生成变量文件并修改三处：POSTGRES_PASSWORD、DOMAIN、HALO_EXTERNAL_URL
-cp deploy/.env.example deploy/.env
+# 2. 新主机生成变量文件，保留已有文件
+umask 077
+test -f deploy/.env || cp deploy/.env.example deploy/.env
 vi deploy/.env
 
 # 3. 上线前先做静态校验（此时无需 DNS 已生效）
 bash deploy/verify/static-check.sh --all
 
-# 4. 启动（基础定义 + 生产叠加层）
-docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml \
-  --env-file deploy/.env up -d
+# 4. Python 3.12+，启用统计时三条命令均加 --analytics
+python3 -B deploy/production.py check
+python3 -B deploy/production.py bootstrap
+# 先经 SSH 隧道完成初始化、内容和账号设置，核对域名后再执行
+python3 -B deploy/production.py up
 ```
 
 `.env` 里与线上相关的三项：
@@ -221,11 +226,15 @@ docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml \
 | `DOMAIN` | 例如 `blog.yourdomain.com` | Caddy 据此申请证书 |
 | `HALO_EXTERNAL_URL` | `https://blog.yourdomain.com` | Halo 生成链接与 RSS 时使用，必须带 `https://` |
 
-**升级版本**：只改 `.env` 里的 `HALO_IMAGE`，然后
+生产入口 [production.py](production.py) 检查 Compose 最终渲染结果，包含环境变量覆盖。禁止示例域名、非 HTTPS 或不同源地址、开发模板挂载、关闭模板缓存、暴露后端端口及数据库共用卷。数据库密码至少 16 字符，统计密钥至少 32 字符，四项分别用 `openssl rand -hex 32` 生成。Umami 数据库密码用于拼接 URL，只接受字母、数字和 `._~-`。预检不输出渲染内容。直接运行 Compose 会跳过这些检查。
+
+1. `check` 仅渲染和校验，无需启动容器或解析 DNS。生产使用独立目录、数据和凭据。运行前检查 shell 同名变量是否覆盖了文件。
+2. `bootstrap` 启动数据库、Halo、评论以及选配统计，不启动 Caddy，也不会关闭既有入口。首次部署时从本机用 `ssh -N -L 18090:127.0.0.1:8090 -L 13366:127.0.0.1:23366 user@server` 转发，访问 `http://localhost:18090/system/setup`，填正式外部 URL。完成站长账号、强密码、双因素认证和恢复方式核对。创建独立 Artalk 管理员，核对评论站点名称和 URL。统计启用时按上文修改 Umami 初始密码，创建生产站点。不要导入开发库。
+3. `up` 重新执行预检，等待 Halo 健康并确认初始化入口已关闭，再启动 Caddy。随后独立启动评论和可选统计。若可选服务启动失败，命令返回非零，已启动的主站继续运行。已有容器不会因 `bootstrap` 自动变成私有。首次上线应在服务器入口仍限制访问时完成验收。
+4. 升级前备份并记录镜像和主题版本，修改对应镜像配置后重新运行以下命令。若改变 Caddyfile，另行重载 Caddy。
 
 ```bash
-docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml \
-  --env-file deploy/.env up -d halo
+python3 -B deploy/production.py up  # 启用统计时追加 --analytics
 ```
 
 **Caddy 配置校验**（不需要在服务器上装 caddy）：
@@ -237,6 +246,20 @@ docker run --rm -e DOMAIN="${DOMAIN:-blog.example.com}" \
 ```
 
 > `-e DOMAIN=...` 不能省略：Caddyfile 用 `{$DOMAIN:...}` 读取域名，若变量缺失会退化成默认值；带默认值是为了让独立校验也能通过，线上始终由 compose 注入真实域名。
+
+### 外部可用性监控
+
+Caddy 容器内用 `127.0.0.1:9080/ready` 将请求反代到 Halo 就绪接口，端口不发布。外部使用 [monitor.py](monitor.py) 检查 HTTP 首跳、HTTPS 证书、首页、指定公开文章及 Artalk 配置。示例命令在独立监控机运行，替换为实际域名和一篇长期公开的普通文章。
+
+```bash
+python3 -B deploy/monitor.py https://blog.example.com/archives/first-mail
+```
+
+使用 [systemd 模板](monitoring/) 时，将监控脚本放在监控机的 `/srv/zql-blog/deploy/monitor.py`，允许服务读取。将 `monitor.env.example` 复制为 `/etc/sg-blog/monitor.env`，设为 root 所有、权限 0600，填写正式文章地址和能接收 JSON `{"text":"…"}` 的 HTTPS Webhook。复制 service、timer 到 `/etc/systemd/system/`。检查后运行 `systemctl daemon-reload` 和 `systemctl enable --now sg-blog-monitor.timer`，再用 `systemctl start sg-blog-monitor.service` 主动测一次。通过 `journalctl -u sg-blog-monitor.service` 查看结果。
+
+模板每轮结束约两分钟后再次检查。首次健康不通知，异常、异常范围改变和恢复时分别通知。持续故障保持非零退出码，不重复通知。接收端非 2xx 或连接失败时不更新已送达状态，下一轮仍有异常或恢复待报时重试。上线前模拟故障并确认真实渠道收到通知。监控机与被测站同机时无法发现整机断电。监控服务不需要 Docker 权限。
+
+本机可先按 [M5.3](../docs/M5.3.md) 在临时项目模拟，不修改生产证书或定时任务。
 
 ## 域名与备案
 
@@ -291,6 +314,12 @@ python3 -B deploy/backup/restore.py "$root/fetched/$batch"
 3. 正式运行设置 `BACKUP_REQUIRE_COS=1`。先手动执行 `create`，用 `fetch --batch "$batch" --out /独立下载目录` 从真实桶回读并演练。生产命令不带 `--mirror` 或 `--no-upload`。模拟或本地完成记录不能充当 COS 成功记录。
 4. [sg-blog.cron](backup/sg-blog.cron) 是 Linux 模板。按实际路径调整后由运维账号安装为 `/etc/cron.d/sg-blog`，属主 root、权限 0644。每天 03:30 和 15:30 运行，每小时检查最近一次完整备份，超过 20 小时通知，以便在 24 小时目标前重试。确保机器时区正确，路径由可信管理员控制，具备 flock，并为日志配置轮转。整个主机或 cron 停摆时，需要另设外部心跳监测。
 5. 失败时向 HTTPS Webhook 发送 `{"text":"…"}`，只含操作与异常类型。通知失败仍返回非零。每次启用或变更接收地址后应模拟一次失败并确认收到。执行 `python3 -B deploy/backup/test_backup.py -v` 可用回环接收器测试上传失败、漏跑、损坏、保留期、统计与带评论的 WAL 快照。建议每季度从远端再演练一次并记录总耗时。
+
+## 发布和回退
+
+见 [M5.8 发布与回退操作单](../docs/M5.8.md)。本机运行 [release_drill.py](verify/release_drill.py) 会创建临时站，在升级后新增文章、附件和评论，模拟正文故障并切回上一版，最后重新发布候选包。它只用于本地演练，不能指定线上站点。演练归档位于 Git 忽略的 `deploy/backup/out/sg-m58-*/`，以 `passed.json` 作为成功标记。
+
+线上换主题前请保留当前完整主题包、配置和可回读的备份。主题回退只替换主题目录，保留数据库、上传文件和评论。涉及数据迁移时先停写，在隔离环境恢复并核对新增内容。
 
 ## 故障排查
 

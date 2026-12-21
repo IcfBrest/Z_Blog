@@ -1,0 +1,17 @@
+[Unit]
+Description=Check the public Halo site and notify on state changes
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+StateDirectory=sg-blog-monitor
+StateDirectoryMode=0700
+EnvironmentFile=/etc/sg-blog/monitor.env
+ExecStart=/usr/bin/python3 -B /srv/zql-blog/deploy/monitor.py ${MONITOR_ARTICLE} --state /var/lib/sg-blog-monitor/status.json
+TimeoutStartSec=90
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
